@@ -1,0 +1,146 @@
+import json, sys
+sys.path.insert(0, sys.argv[1])
+from data import CATS
+
+data = json.dumps(CATS, ensure_ascii=False)
+
+html = r'''<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiches de commande</title>
+<meta name="claude:search" content="Fiches de commande d'un restaurant, rangées par catégorie et par fournisseur : crèmerie, poissons, fruits et légumes, viandes et charcuteries, choucroute, économat. On saisit la quantité de chaque produit, puis un récapitulatif par fournisseur se remplit et peut être copié. Tons neutres crème et brun, bandeaux de couleur par catégorie, comme un bon de commande.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F4EFE6,#1B1916);--card:light-dark(#FFFDF9,#25221E);--ink:light-dark(#2B2622,#EDE6DC);--mute:light-dark(#7A7066,#A99F93);--line:light-dark(#E7DFD3,#3A352F);--acc:light-dark(#4A2F1C,#E2C9AE)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:0 16px 48px}
+button{font:inherit;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding:28px 0 12px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:600;letter-spacing:-.02em}
+.meta{display:flex;gap:10px;align-items:center;color:var(--mute);font-size:14px}
+.meta input{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:10px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+nav a b{font-weight:500;color:var(--mute);margin-left:6px}
+</style>
+<main>
+<header><h1>Fiches de commande</h1>
+<div class="meta"><label for="date">Commande du</label><input type="date" id="date"></div></header>
+<nav id="nav"></nav>
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px;margin-top:20px;align-items:start}
+section{scroll-margin-top:80px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cat h2{margin:0;font-size:20px;font-weight:600;padding:14px 16px 4px}
+.sup{border-top:1px solid var(--line)}
+.sh{display:flex;justify-content:space-between;align-items:baseline;padding:9px 16px;font-weight:600;font-size:15px}
+.sh span{font-weight:400;font-size:13px;opacity:.8}
+.sub{padding:12px 16px 4px;font-size:13px;color:var(--mute);font-weight:500}
+.r{display:grid;grid-template-columns:minmax(0,1fr) 84px 116px;gap:10px;align-items:center;padding:5px 16px;border-top:1px solid var(--line);font-size:15px}
+.r.on{background:light-dark(#FBF4E8,#2E2A24)}
+.r input{width:92px;height:40px;font:inherit;font-size:16px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.u{font-size:13px;color:var(--mute);text-align:left}
+.r select{width:100%;height:40px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 4px}
+.r input{width:84px}
+.r.x input.xn{width:100%;text-align:left;padding:0 8px}
+</style>
+<div class="grid" id="grid"></div>
+<style>
+#recap{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px}
+#recap h2{margin:0 0 4px;font-size:22px;font-weight:600}
+#recap p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.rs{columns:3 260px;column-gap:24px}
+.rs div{break-inside:avoid;margin-bottom:14px}
+.rs h3{margin:0 0 4px;font-size:15px;font-weight:600}
+.rs li{font-size:14px}
+.rs ul{margin:0;padding-left:18px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.acts .main{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+#ask{display:none;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+#ask.show{display:flex}
+#msg{font-size:14px;color:var(--mute);align-self:center}
+</style>
+<section id="recap"><h2>Récapitulatif par fournisseur</h2><p id="count">Aucune quantité saisie pour l'instant.</p>
+<div class="rs" id="rs"></div>
+<div class="acts"><button class="main" id="pdf">Exporter la feuille de commande</button><button id="copy">Copier la commande</button><button id="clear">Tout vider</button>
+<span id="ask">Vider toutes les quantités ? <button id="yes">Oui, vider</button><button id="no">Annuler</button></span><span id="msg" aria-live="polite"></span></div>
+</section>
+</main>
+<script>__JSPDF__</script>
+<script>
+{
+const CATS=__DATA__;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='fiches-commande-v1';
+const UNITS=['Kg','Botte','Unités','Sac','Seau','Zip','Barquette'];
+const MAP={kg:'Kg',botte:'Botte','pièce':'Unités',seau:'Seau',zip:'Zip',barquette:'Barquette'};
+const defU=u=>MAP[u]||u||'';
+const opts=u=>{const d=defU(u);const list=!d||UNITS.includes(d)?UNITS:[d,...UNITS];return (d?'':'<option value="">unité ?</option>')+list.map(x=>`<option>${esc(x)}</option>`).join('')};
+let st={q:{},u:{},x:{},date:''};
+try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const pid=(c,s,p)=>(c.id+'__'+s.name+'__'+p).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-');
+const count=c=>c.sups.reduce((a,s)=>a+s.groups.reduce((b,g)=>b+g[1].length,0),0);
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+document.getElementById('nav').innerHTML=CATS.map(c=>`<a href="#${c.id}">${esc(c.name)}<b>${count(c)}</b></a>`).join('');
+const free=(c,s)=>[0,1].map(n=>`<div class="r x" data-x="${pid(c,s,'libre-'+n)}"><input class="xn" type="text" placeholder="Autre produit" aria-label="Produit libre"><input class="xq" type="number" inputmode="decimal" min="0" step="0.5" aria-label="Quantité produit libre"><select class="u xu" aria-label="Unité produit libre">${opts('')}</select></div>`).join('');
+const grid=document.getElementById('grid');
+grid.innerHTML=CATS.map(c=>`<section id="${c.id}" class="cat"><h2>${esc(c.name)}</h2>${c.sups.map(s=>`<div class="sup"><div class="sh" data-bg="${c.bg}" data-ink="${c.ink}" data-dbg="${c.dbg}" data-dink="${c.dink}">${esc(s.name)}<span>${s.groups.reduce((b,g)=>b+g[1].length,0)} produits</span></div>${s.groups.map(g=>(g[0]?`<div class="sub">${esc(g[0])}</div>`:'')+g[1].map(([p,u])=>{const id=pid(c,s,p);return `<label class="r" for="${id}"><span>${esc(p)}</span><input id="${id}" type="number" inputmode="decimal" min="0" step="0.5" aria-label="Quantité ${esc(p)}"><select class="u" data-p="${id}" data-d="${esc(defU(u))}" aria-label="Unité ${esc(p)}">${opts(u)}</select></label>`}).join('')).join('')}${free(c,s)}</div>`).join('')}</section>`).join('');
+const paint=()=>{const d=isDark();document.querySelectorAll('.sh').forEach(h=>{h.style.background=d?h.dataset.dbg:h.dataset.bg;h.style.color=d?h.dataset.dink:h.dataset.ink})};
+paint();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paint);
+new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const dateEl=document.getElementById('date');
+const today=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')};
+const fmtDate=s=>{if(!s)return '';const [y,m,d]=s.split('-');return d+'/'+m+'/'+y};
+const lines=()=>{const out=[];CATS.forEach(c=>c.sups.forEach(s=>{const it=[];s.groups.forEach(g=>g[1].forEach(([p,u])=>{const k=pid(c,s,p);const v=st.q[k];if(v&&+v>0)it.push([p,v,st.u[k]??defU(u)])}));[0,1].forEach(n=>{const o=st.x[pid(c,s,'libre-'+n)];if(o&&o.n&&o.q&&+o.q>0)it.push([o.n,o.q,o.u||''])});if(it.length)out.push({t:s.name+' · '+c.name,it})}));return out};
+const recap=()=>{const L=lines();const n=L.reduce((a,x)=>a+x.it.length,0);
+document.getElementById('count').textContent=n?n+' produit'+(n>1?'s':'')+' à commander, '+L.length+' fiche'+(L.length>1?'s':'')+' fournisseur.':"Aucune quantité saisie pour l'instant.";
+document.getElementById('rs').innerHTML=L.map(x=>`<div><h3>${esc(x.t)}</h3><ul>${x.it.map(([p,v,u])=>`<li>${esc(p)} : ${esc(v)}${u?' '+esc(u):''}</li>`).join('')}</ul></div>`).join('')};
+const apply=()=>{dateEl.value=st.date||today();document.querySelectorAll('.r.x').forEach(r=>{const o=st.x[r.dataset.x]||{};r.querySelector('.xn').value=o.n||'';r.querySelector('.xq').value=o.q||'';r.querySelector('.xu').value=o.u||'';r.classList.toggle('on',!!(o.n&&o.q&&+o.q>0))});document.querySelectorAll('.r:not(.x) input').forEach(i=>{const v=st.q[i.id];i.value=v??'';i.closest('.r').classList.toggle('on',!!(v&&+v>0))});document.querySelectorAll('.r:not(.x) select').forEach(s=>{s.value=st.u[s.dataset.p]??s.dataset.d});recap()};
+const snap=()=>window.claude?.hot?.snapshot?.(()=>st);
+const setX=r=>{const o={n:r.querySelector('.xn').value.trim(),q:r.querySelector('.xq').value,u:r.querySelector('.xu').value};if(!o.n&&!o.q&&!o.u)delete st.x[r.dataset.x];else st.x[r.dataset.x]=o;r.classList.toggle('on',!!(o.n&&o.q&&+o.q>0));save();recap();snap()};
+grid.addEventListener('input',e=>{const r=e.target.closest('.r.x');if(r)setX(r)});
+grid.addEventListener('change',e=>{const s=e.target;if(s.closest('.r.x')){setX(s.closest('.r.x'));return}if(!s.matches('select'))return;if(s.value===s.dataset.d)delete st.u[s.dataset.p];else st.u[s.dataset.p]=s.value;save();recap();snap()});
+grid.addEventListener('input',e=>{const i=e.target;if(!i.matches('input')||i.closest('.r.x'))return;if(i.value==='')delete st.q[i.id];else st.q[i.id]=i.value;i.closest('.r').classList.toggle('on',+i.value>0);save();recap();snap()});
+dateEl.addEventListener('input',()=>{st.date=dateEl.value;save();snap()});
+const msg=t=>{const m=document.getElementById('msg');m.textContent=t;setTimeout(()=>{if(m.textContent===t)m.textContent=''},2500)};
+document.getElementById('copy').addEventListener('click',async()=>{const L=lines();if(!L.length){msg('Saisis au moins une quantité.');return}
+const txt='Commande du '+fmtDate(dateEl.value)+'\n\n'+L.map(x=>x.t+'\n'+x.it.map(([p,v,u])=>'- '+p+' : '+v+(u?' '+u:'')).join('\n')).join('\n\n');
+try{await navigator.clipboard.writeText(txt);msg('Commande copiée.')}catch(e){const t=document.createElement('textarea');t.value=txt;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();msg(ok?'Commande copiée.':'Copie impossible ici.')}});
+let dl=null;try{window.claude?.use?.('downloads')?.then(d=>{dl=d},()=>{})}catch(e){}
+document.getElementById('pdf').addEventListener('click',()=>{const L=lines();if(!L.length){msg('Saisis au moins une quantité.');return}
+if(!window.jspdf){msg('Export PDF indisponible.');return}
+const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});const W=210,M=15;let y=M;
+const ink=[43,38,34],mute=[122,112,102],acc=[74,47,28],line=[217,207,194];
+const need=h=>{if(y+h>297-M){doc.addPage();y=M}};
+doc.setFont('helvetica','bold');doc.setFontSize(20);doc.setTextColor(...ink);doc.text('Feuille de commande',M,y+7);
+doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(...mute);doc.text('Commande du '+fmtDate(dateEl.value),W-M,y+7,{align:'right'});
+y+=11;doc.setDrawColor(...acc);doc.setLineWidth(0.5);doc.line(M,y,W-M,y);y+=6;
+L.forEach(x=>{need(18);doc.setFillColor(246,233,211);doc.roundedRect(M,y,W-2*M,8,1.5,1.5,'F');doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(...acc);doc.text(x.t,M+3,y+5.6);
+doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(x.it.length+' produit'+(x.it.length>1?'s':''),W-M-3,y+5.6,{align:'right'});y+=10;
+doc.setFontSize(11);x.it.forEach(([p,v,u])=>{need(7.5);doc.setTextColor(...ink);doc.text(String(p),M+3,y+5);doc.setFont('helvetica','bold');doc.text(String(v),W-M-32,y+5,{align:'right'});doc.setFont('helvetica','normal');doc.setTextColor(...mute);doc.text(u?String(u):'',W-M-28,y+5);y+=7.5;doc.setDrawColor(...line);doc.setLineWidth(0.2);doc.line(M,y,W-M,y)});y+=6});
+const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(...mute);doc.text('Page '+i+' / '+n,W-M,297-8,{align:'right'})}
+const name='Commande-'+(dateEl.value||today())+'.pdf';
+if(window.Android&&window.Android.savePdf){window.Android.savePdf(doc.output('datauristring').split(',')[1],name);msg('PDF enregistré dans Téléchargements.')}
+else if(dl){dl.save({filename:name,data:doc.output('blob')}).then(()=>msg('PDF téléchargé.'),()=>msg('Téléchargement annulé.'))}
+else{doc.save(name);msg('PDF téléchargé.')}});
+const ask=document.getElementById('ask');
+document.getElementById('clear').addEventListener('click',()=>ask.classList.add('show'));
+document.getElementById('no').addEventListener('click',()=>ask.classList.remove('show'));
+document.getElementById('yes').addEventListener('click',()=>{st.q={};st.x={};save();apply();ask.classList.remove('show');msg('Quantités vidées.');snap()});
+if(!st.u)st.u={};if(!st.x)st.x={};
+const start=d=>{if(d&&d.q)st=Object.assign({q:{},u:{},x:{},date:''},d);if(!st.u)st.u={};if(!st.x)st.x={};apply()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body></html>'''
+
+import os
+jspdf=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'jspdf.umd.min.js')).read().replace('</script','<\\/script')
+open(sys.argv[2], 'w').write(html.replace('__DATA__', data).replace('__JSPDF__', jspdf))
