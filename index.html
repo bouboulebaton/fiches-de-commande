@@ -73,6 +73,12 @@ section{scroll-margin-top:80px}
 #fbar .n b{color:var(--ink)}
 #fbar .main{background:var(--acc);color:var(--bg);border-color:var(--acc)}
 body.hasbar main{padding-bottom:90px}
+@media print{#home,#bar,nav,#fbar,#recap .acts,.sh span{display:none!important}
+body{background:#fff}main{padding:0}header{padding:0 0 8px}
+.grid,.grid.focus{display:block}.cat{border:0;margin-bottom:10px;break-inside:auto}
+.r:not(.on),.sub,.sup:not(:has(.r.on)),.cat:not(:has(.r.on)){display:none!important}
+.r.on{background:none;padding:2px 8px}.r input,.r select{border:0;background:none;appearance:none;-webkit-appearance:none;height:auto}
+.grid.focus .items{columns:auto}#recap{display:none}}
 </style>
 <div class="grid" id="grid"></div>
 <div id="fbar" hidden><div class="in"><span class="n" id="fn"></span><button id="fcopy">Copier</button><button class="main" id="fpdf">Exporter la feuille de commande</button></div></div>
