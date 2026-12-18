@@ -27,6 +27,22 @@ nav a b{font-weight:500;color:var(--mute);margin-left:6px}
 <main>
 <header><h1>Fiches de commande</h1>
 <div class="meta"><label for="date">Commande du</label><input type="date" id="date"></div></header>
+<style>
+#home h2{font-size:20px;font-weight:600;margin:22px 0 10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:12px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:84px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:600}
+.tile small{font-weight:400;font-size:13px;color:var(--mute)}
+.tile small b{color:var(--acc);font-weight:600}
+.tile .dot{width:28px;height:6px;border-radius:3px;margin-bottom:6px}
+#allbtn{margin-top:18px}
+#bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 0 4px}
+#bar h2{margin:0;font-size:22px;font-weight:600}
+[hidden]{display:none!important}
+</style>
+<div id="home"><h2>Commander par fournisseur</h2><div class="tiles" id="tsup"></div>
+<h2>Ou par domaine</h2><div class="tiles" id="tcat"></div>
+<button id="allbtn">Tout afficher</button></div>
+<div id="bar" hidden><button id="back">← Accueil</button><h2 id="vt"></h2></div>
 <nav id="nav"></nav>
 <style>
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px;margin-top:20px;align-items:start}
@@ -475,7 +491,7 @@ const UNITS=['Kg','Botte','Unités','Sac','Seau','Zip','Barquette'];
 const MAP={kg:'Kg',botte:'Botte','pièce':'Unités',seau:'Seau',zip:'Zip',barquette:'Barquette'};
 const defU=u=>MAP[u]||u||'';
 const opts=u=>{const d=defU(u);const list=!d||UNITS.includes(d)?UNITS:[d,...UNITS];return (d?'':'<option value="">unité ?</option>')+list.map(x=>`<option>${esc(x)}</option>`).join('')};
-let st={q:{},u:{},x:{},date:''};
+let st={q:{},u:{},x:{},date:''};let view=null;
 try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const pid=(c,s,p)=>(c.id+'__'+s.name+'__'+p).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-');
@@ -484,14 +500,15 @@ const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='d
 document.getElementById('nav').innerHTML=CATS.map(c=>`<a href="#${c.id}">${esc(c.name)}<b>${count(c)}</b></a>`).join('');
 const free=(c,s)=>[0,1].map(n=>`<div class="r x" data-x="${pid(c,s,'libre-'+n)}"><input class="xn" type="text" placeholder="Autre produit" aria-label="Produit libre"><input class="xq" type="number" inputmode="decimal" min="0" step="0.5" aria-label="Quantité produit libre"><select class="u xu" aria-label="Unité produit libre">${opts('')}</select></div>`).join('');
 const grid=document.getElementById('grid');
-grid.innerHTML=CATS.map(c=>`<section id="${c.id}" class="cat"><h2>${esc(c.name)}</h2>${c.sups.map(s=>`<div class="sup"><div class="sh" data-bg="${c.bg}" data-ink="${c.ink}" data-dbg="${c.dbg}" data-dink="${c.dink}">${esc(s.name)}<span>${s.groups.reduce((b,g)=>b+g[1].length,0)} produits</span></div>${s.groups.map(g=>(g[0]?`<div class="sub">${esc(g[0])}</div>`:'')+g[1].map(([p,u])=>{const id=pid(c,s,p);return `<label class="r" for="${id}"><span>${esc(p)}</span><input id="${id}" type="number" inputmode="decimal" min="0" step="0.5" aria-label="Quantité ${esc(p)}"><select class="u" data-p="${id}" data-d="${esc(defU(u))}" aria-label="Unité ${esc(p)}">${opts(u)}</select></label>`}).join('')).join('')}${free(c,s)}</div>`).join('')}</section>`).join('');
+grid.innerHTML=CATS.map(c=>`<section id="${c.id}" class="cat"><h2>${esc(c.name)}</h2>${c.sups.map(s=>`<div class="sup" data-s="${esc(s.name)}"><div class="sh" data-bg="${c.bg}" data-ink="${c.ink}" data-dbg="${c.dbg}" data-dink="${c.dink}">${esc(s.name)}<span>${s.groups.reduce((b,g)=>b+g[1].length,0)} produits</span></div>${s.groups.map(g=>(g[0]?`<div class="sub">${esc(g[0])}</div>`:'')+g[1].map(([p,u])=>{const id=pid(c,s,p);return `<label class="r" for="${id}"><span>${esc(p)}</span><input id="${id}" type="number" inputmode="decimal" min="0" step="0.5" aria-label="Quantité ${esc(p)}"><select class="u" data-p="${id}" data-d="${esc(defU(u))}" aria-label="Unité ${esc(p)}">${opts(u)}</select></label>`}).join('')).join('')}${free(c,s)}</div>`).join('')}</section>`).join('');
 const paint=()=>{const d=isDark();document.querySelectorAll('.sh').forEach(h=>{h.style.background=d?h.dataset.dbg:h.dataset.bg;h.style.color=d?h.dataset.dink:h.dataset.ink})};
 paint();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paint);
 new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 const dateEl=document.getElementById('date');
 const today=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')};
 const fmtDate=s=>{if(!s)return '';const [y,m,d]=s.split('-');return d+'/'+m+'/'+y};
-const lines=()=>{const out=[];CATS.forEach(c=>c.sups.forEach(s=>{const it=[];s.groups.forEach(g=>g[1].forEach(([p,u])=>{const k=pid(c,s,p);const v=st.q[k];if(v&&+v>0)it.push([p,v,st.u[k]??defU(u)])}));[0,1].forEach(n=>{const o=st.x[pid(c,s,'libre-'+n)];if(o&&o.n&&o.q&&+o.q>0)it.push([o.n,o.q,o.u||''])});if(it.length)out.push({t:s.name+' · '+c.name,it})}));return out};
+const inView=(c,s)=>!view||(view.t==='sup'?s.name===view.v:view.t==='cat'?c.id===view.v:true);
+const lines=()=>{const out=[];CATS.forEach(c=>c.sups.forEach(s=>{if(!inView(c,s))return;const it=[];s.groups.forEach(g=>g[1].forEach(([p,u])=>{const k=pid(c,s,p);const v=st.q[k];if(v&&+v>0)it.push([p,v,st.u[k]??defU(u)])}));[0,1].forEach(n=>{const o=st.x[pid(c,s,'libre-'+n)];if(o&&o.n&&o.q&&+o.q>0)it.push([o.n,o.q,o.u||''])});if(it.length)out.push({t:s.name+' · '+c.name,it})}));return out};
 const recap=()=>{const L=lines();const n=L.reduce((a,x)=>a+x.it.length,0);
 document.getElementById('count').textContent=n?n+' produit'+(n>1?'s':'')+' à commander, '+L.length+' fiche'+(L.length>1?'s':'')+' fournisseur.':"Aucune quantité saisie pour l'instant.";
 document.getElementById('rs').innerHTML=L.map(x=>`<div><h3>${esc(x.t)}</h3><ul>${x.it.map(([p,v,u])=>`<li>${esc(p)} : ${esc(v)}${u?' '+esc(u):''}</li>`).join('')}</ul></div>`).join('')};
@@ -523,12 +540,26 @@ const name='Commande-'+(dateEl.value||today())+'.pdf';
 if(window.Android&&window.Android.savePdf){window.Android.savePdf(doc.output('datauristring').split(',')[1],name);msg('PDF enregistré dans Téléchargements.')}
 else if(dl){dl.save({filename:name,data:doc.output('blob')}).then(()=>msg('PDF téléchargé.'),()=>msg('Téléchargement annulé.'))}
 else{doc.save(name);msg('PDF téléchargé.')}});
+const SUPS=[];CATS.forEach(c=>c.sups.forEach(s=>{let o=SUPS.find(x=>x.n===s.name);if(!o){o={n:s.name,cats:[],bg:c.bg,ink:c.ink};SUPS.push(o)}o.cats.push(c)}));
+const filled=(c,s)=>{let n=0;s.groups.forEach(g=>g[1].forEach(([p])=>{const v=st.q[pid(c,s,p)];if(v&&+v>0)n++}));[0,1].forEach(i=>{const o=st.x[pid(c,s,'libre-'+i)];if(o&&o.n&&o.q&&+o.q>0)n++});return n};
+const tiles=()=>{document.getElementById('tsup').innerHTML=SUPS.map((o,i)=>{let tot=0,f=0;CATS.forEach(c=>c.sups.forEach(s=>{if(s.name===o.n){tot+=s.groups.reduce((b,g)=>b+g[1].length,0);f+=filled(c,s)}}));return `<button class="tile" data-sup="${i}"><span class="dot" style="background:${o.ink}"></span>${esc(o.n)}<small>${esc(o.cats.map(c=>c.name).join(', '))}</small><small>${tot} produits${f?` · <b>${f} à commander</b>`:''}</small></button>`}).join('');
+document.getElementById('tcat').innerHTML=CATS.map(c=>{const f=c.sups.reduce((a,s)=>a+filled(c,s),0);return `<button class="tile" data-cat="${c.id}"><span class="dot" style="background:${c.ink}"></span>${esc(c.name)}<small>${esc(c.sups.map(s=>s.name).join(', '))}</small><small>${count(c)} produits${f?` · <b>${f} à commander</b>`:''}</small></button>`}).join('')};
+const MAINEL=[document.getElementById('nav'),grid,document.getElementById('recap')];
+const show=v=>{view=v;const home=!v;document.getElementById('home').hidden=!home;document.getElementById('bar').hidden=home;MAINEL.forEach(e=>e.hidden=home);
+if(home){tiles();scrollTo(0,0);return}
+document.getElementById('nav').hidden=v.t!=='all';
+document.getElementById('vt').textContent=v.t==='sup'?v.v:v.t==='cat'?CATS.find(c=>c.id===v.v).name:'Tous les produits';
+document.querySelectorAll('section.cat').forEach(sec=>{const c=CATS.find(x=>x.id===sec.id);let any=false;sec.querySelectorAll('.sup').forEach(d=>{const s=c.sups.find(x=>x.name===d.dataset.s);const ok=inView(c,s);d.hidden=!ok;any=any||ok});sec.hidden=!any});
+document.querySelector('#recap h2').textContent=v.t==='all'?'Récapitulatif par fournisseur':'Récapitulatif · '+document.getElementById('vt').textContent;
+recap();scrollTo(0,0)};
+document.getElementById('home').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='allbtn')show({t:'all'});else if(b.dataset.sup)show({t:'sup',v:SUPS[+b.dataset.sup].n});else if(b.dataset.cat)show({t:'cat',v:b.dataset.cat})});
+document.getElementById('back').addEventListener('click',()=>show(null));
 const ask=document.getElementById('ask');
 document.getElementById('clear').addEventListener('click',()=>ask.classList.add('show'));
 document.getElementById('no').addEventListener('click',()=>ask.classList.remove('show'));
 document.getElementById('yes').addEventListener('click',()=>{st.q={};st.x={};save();apply();ask.classList.remove('show');msg('Quantités vidées.');snap()});
 if(!st.u)st.u={};if(!st.x)st.x={};
-const start=d=>{if(d&&d.q)st=Object.assign({q:{},u:{},x:{},date:''},d);if(!st.u)st.u={};if(!st.x)st.x={};apply()};
+const start=d=>{if(d&&d.q)st=Object.assign({q:{},u:{},x:{},date:''},d);if(!st.u)st.u={};if(!st.x)st.x={};apply();show(view)};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script>
