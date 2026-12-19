@@ -39,6 +39,8 @@ nav a b{font-weight:500;color:var(--mute);margin-left:6px}
 .tile:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(60,40,20,.08),0 10px 24px rgba(60,40,20,.10);border-color:var(--tc)}
 .tile:active{transform:translateY(0)}
 .tile .ic{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--tb);color:var(--tc);font-weight:700;font-size:19px;letter-spacing:.02em}
+.tile[data-logo] .ic{width:84px;background:#fff;border:1px solid var(--line)}
+.tile .ic img{max-width:72px;max-height:40px;object-fit:contain}
 .tile .ic svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tile .tx{display:flex;flex-direction:column;gap:3px;min-width:0}
 .tile .nm{font-size:17px;font-weight:600;line-height:1.2}
@@ -179,9 +181,10 @@ else{doc.save(name);reset();msg('PDF téléchargé, quantités remises à zéro.
 const SUPS=[];CATS.forEach(c=>c.sups.forEach(s=>{let o=SUPS.find(x=>x.n===s.name);if(!o){o={n:s.name,cats:[],bg:c.bg,ink:c.ink};SUPS.push(o)}o.cats.push(c)}));
 const filled=(c,s)=>{let n=0;s.groups.forEach(g=>g[1].forEach(([p])=>{const v=st.q[pid(c,s,p)];if(v&&+v>0)n++}));[0,1].forEach(i=>{const o=st.x[pid(c,s,'libre-'+i)];if(o&&o.n&&o.q&&+o.q>0)n++});return n};
 const ICONS={cremerie:'<path d="M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3z"/><path d="M7 12h10"/>',poissons:'<path d="M2 12c3-5 9-6 14-3l5-3v12l-5-3c-5 3-11 2-14-3z"/><circle cx="7" cy="11" r=".6"/>','fruits-legumes':'<path d="M5 19l9-9a3 3 0 0 1 4 4l-9 9-4-4z"/><path d="M16 8l3-3M15 5l1 3M19 9l-3-1"/>',viandes:'<path d="M15 4a5 5 0 0 1 5 5c0 4-6 6-9 9l-3 1-2-2 1-3c3-3 5-9 8-10z"/><path d="M6 18l-3 3"/>',choucroute:'<path d="M7 3h10v3H7z"/><path d="M6 6h12v13a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M9 12h6M9 15h6"/>',economat:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>'};
+const LOGOS=__LOGOS__;
 const mono=n=>{if(n.includes('/')){const p=n.split('/').map(x=>x.trim());return (p[0][0]+p[1][0]).toUpperCase()}const w=n.replace(/[^\p{L}\s]/gu,' ').split(/\s+/).filter(x=>x&&!/^(la|le|les|de|du|à|a)$/i.test(x));return (w.length>1?w[0][0]+w[1][0]:(w[0]||'?').slice(0,2)).toUpperCase()};
 const tile=(attr,ic,name,sub,tot,f,bg,ink)=>`<button class="tile" ${attr} style="--tb:${bg};--tc:${ink}">${f?`<span class="bd">${f} à commander</span>`:''}<span class="ic">${ic}</span><span class="tx"><span class="nm">${esc(name)}</span><span class="sb">${esc(sub)}</span><span class="sb">${tot} produit${tot>1?'s':''}</span></span><span class="ar">›</span></button>`;
-const tiles=()=>{const d=isDark();document.getElementById('tsup').innerHTML=SUPS.map((o,i)=>{let tot=0,f=0;CATS.forEach(c=>c.sups.forEach(s=>{if(s.name===o.n){tot+=s.groups.reduce((b,g)=>b+g[1].length,0);f+=filled(c,s)}}));const c=o.cats[0];return tile(`data-sup="${i}"`,o.n==='Fournisseur à préciser'?'?':esc(mono(o.n)),o.n,o.cats.map(c=>c.name).join(' · '),tot,f,d?c.dbg:c.bg,d?c.dink:c.ink)}).join('');
+const tiles=()=>{const d=isDark();document.getElementById('tsup').innerHTML=SUPS.map((o,i)=>{let tot=0,f=0;CATS.forEach(c=>c.sups.forEach(s=>{if(s.name===o.n){tot+=s.groups.reduce((b,g)=>b+g[1].length,0);f+=filled(c,s)}}));const c=o.cats[0];return tile(`data-sup="${i}"${LOGOS[o.n]?' data-logo':''}`,LOGOS[o.n]?`<img src="${LOGOS[o.n]}" alt="">`:o.n==='Fournisseur à préciser'?'?':esc(mono(o.n)),o.n,o.cats.map(c=>c.name).join(' · '),tot,f,d?c.dbg:c.bg,d?c.dink:c.ink)}).join('');
 document.getElementById('tcat').innerHTML=CATS.map(c=>tile(`data-cat="${c.id}"`,`<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[c.id]||ICONS.economat}</svg>`,c.name,c.sups.map(s=>s.name).join(' · '),count(c),c.sups.reduce((a,s)=>a+filled(c,s),0),d?c.dbg:c.bg,d?c.dink:c.ink)).join('')};
 const MAINEL=[document.getElementById('nav'),grid,document.getElementById('recap')];
 const show=v=>{view=v;const home=!v;grid.classList.toggle('focus',!!v&&v.t!=='all');document.getElementById('fbar').hidden=home;document.body.classList.toggle('hasbar',!home);document.getElementById('home').hidden=!home;document.getElementById('bar').hidden=home;MAINEL.forEach(e=>e.hidden=home);
@@ -208,4 +211,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 
 import os
 jspdf=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'jspdf.umd.min.js')).read().replace('</script','<\\/script')
+import base64,glob
+ld=os.path.join(sys.argv[1],'logos');logos={os.path.splitext(os.path.basename(f))[0]:'data:image/png;base64,'+base64.b64encode(open(f,'rb').read()).decode() for f in sorted(glob.glob(os.path.join(ld,'*.png')))}
+html=html.replace('__LOGOS__',json.dumps(logos,ensure_ascii=False))
 open(sys.argv[2], 'w').write(html.replace('__DATA__', data).replace('__JSPDF__', jspdf))
