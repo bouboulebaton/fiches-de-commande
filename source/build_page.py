@@ -40,7 +40,8 @@ nav a b{font-weight:500;color:var(--mute);margin-left:6px}
 .tile:active{transform:translateY(0)}
 .tile .ic{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--tb);color:var(--tc);font-weight:700;font-size:19px;letter-spacing:.02em}
 .tile[data-logo] .ic{width:84px;background:#fff;border:1px solid var(--line)}
-.tile .ic img{max-width:72px;max-height:40px;object-fit:contain}
+.tile .ic{overflow:hidden}.tile .ic:has(img.fill){background:#3b1701;border-color:#3b1701}.tile .ic img.fill{max-width:80px;max-height:52px}
+.tile .ic img{max-width:74px;max-height:48px;object-fit:contain}
 .tile .ic svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tile .tx{display:flex;flex-direction:column;gap:3px;min-width:0}
 .tile .nm{font-size:17px;font-weight:600;line-height:1.2}
@@ -184,7 +185,7 @@ const ICONS={cremerie:'<path d="M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l
 const LOGOS=__LOGOS__;
 const mono=n=>{if(n.includes('/')){const p=n.split('/').map(x=>x.trim());return (p[0][0]+p[1][0]).toUpperCase()}const w=n.replace(/[^\p{L}\s]/gu,' ').split(/\s+/).filter(x=>x&&!/^(la|le|les|de|du|à|a)$/i.test(x));return (w.length>1?w[0][0]+w[1][0]:(w[0]||'?').slice(0,2)).toUpperCase()};
 const tile=(attr,ic,name,sub,tot,f,bg,ink)=>`<button class="tile" ${attr} style="--tb:${bg};--tc:${ink}">${f?`<span class="bd">${f} à commander</span>`:''}<span class="ic">${ic}</span><span class="tx"><span class="nm">${esc(name)}</span><span class="sb">${esc(sub)}</span><span class="sb">${tot} produit${tot>1?'s':''}</span></span><span class="ar">›</span></button>`;
-const tiles=()=>{const d=isDark();document.getElementById('tsup').innerHTML=SUPS.map((o,i)=>{let tot=0,f=0;CATS.forEach(c=>c.sups.forEach(s=>{if(s.name===o.n){tot+=s.groups.reduce((b,g)=>b+g[1].length,0);f+=filled(c,s)}}));const c=o.cats[0];return tile(`data-sup="${i}"${LOGOS[o.n]?' data-logo':''}`,LOGOS[o.n]?`<img src="${LOGOS[o.n]}" alt="">`:o.n==='Fournisseur à préciser'?'?':esc(mono(o.n)),o.n,o.cats.map(c=>c.name).join(' · '),tot,f,d?c.dbg:c.bg,d?c.dink:c.ink)}).join('');
+const tiles=()=>{const d=isDark();document.getElementById('tsup').innerHTML=SUPS.map((o,i)=>{let tot=0,f=0;CATS.forEach(c=>c.sups.forEach(s=>{if(s.name===o.n){tot+=s.groups.reduce((b,g)=>b+g[1].length,0);f+=filled(c,s)}}));const c=o.cats[0];return tile(`data-sup="${i}"${LOGOS[o.n]?' data-logo':''}`,LOGOS[o.n]?`<img src="${LOGOS[o.n]}" alt=""${o.n==='Pierre Gay'?' class="fill"':''}>`:o.n==='Fournisseur à préciser'?'?':esc(mono(o.n)),o.n,o.cats.map(c=>c.name).join(' · '),tot,f,d?c.dbg:c.bg,d?c.dink:c.ink)}).join('');
 document.getElementById('tcat').innerHTML=CATS.map(c=>tile(`data-cat="${c.id}"`,`<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[c.id]||ICONS.economat}</svg>`,c.name,c.sups.map(s=>s.name).join(' · '),count(c),c.sups.reduce((a,s)=>a+filled(c,s),0),d?c.dbg:c.bg,d?c.dink:c.ink)).join('')};
 const MAINEL=[document.getElementById('nav'),grid,document.getElementById('recap')];
 const show=v=>{view=v;const home=!v;grid.classList.toggle('focus',!!v&&v.t!=='all');document.getElementById('fbar').hidden=home;document.body.classList.toggle('hasbar',!home);document.getElementById('home').hidden=!home;document.getElementById('bar').hidden=home;MAINEL.forEach(e=>e.hidden=home);
@@ -212,6 +213,6 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 import os
 jspdf=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'jspdf.umd.min.js')).read().replace('</script','<\\/script')
 import base64,glob
-ld=os.path.join(sys.argv[1],'logos');logos={os.path.splitext(os.path.basename(f))[0]:'data:image/png;base64,'+base64.b64encode(open(f,'rb').read()).decode() for f in sorted(glob.glob(os.path.join(ld,'*.png')))}
+ld=os.path.join(sys.argv[1],'logos');logos={os.path.splitext(os.path.basename(f))[0].replace(' - ',' / '):'data:image/png;base64,'+base64.b64encode(open(f,'rb').read()).decode() for f in sorted(glob.glob(os.path.join(ld,'*.png')))}
 html=html.replace('__LOGOS__',json.dumps(logos,ensure_ascii=False))
 open(sys.argv[2], 'w').write(html.replace('__DATA__', data).replace('__JSPDF__', jspdf))
