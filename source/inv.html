@@ -6,9 +6,8 @@
 #inv .meta input,#isearch{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink)}
 #inv .tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #isearch{flex:1 1 220px}
-#ichips{display:flex;gap:6px;overflow-x:auto;flex:1 1 100%}
-#ichips button{flex:none;min-height:38px;border-radius:999px;font-size:14px;padding:0 14px}
-#ichips button.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.ih2{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:26px 0 12px}
+.ibar2{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 0 4px}.ibar2 h2{margin:0;font-size:22px;font-weight:600}
 .icard{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:18px}
 .icard .ih{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:light-dark(#EFE6D8,#2E2A24);font-weight:600;font-size:17px}
 .icard .ih span{font-weight:400;font-size:13px;color:var(--mute)}
@@ -40,8 +39,12 @@
 </style>
 <button class="tomenu" data-menu>‹ Menu</button>
 <div class="top"><h1>Inventaire</h1><div class="meta"><label for="idate">Inventaire du</label><input type="date" id="idate"></div></div>
-<div class="tools"><input id="isearch" type="search" placeholder="Rechercher un produit ou une référence" aria-label="Rechercher"><div id="ichips"></div></div>
-<div id="ilist"></div>
+<div id="ihome"><h2 class="ih2">Inventaire par fournisseur</h2><div class="tiles" id="isup"></div>
+<h2 class="ih2">Par domaine</h2><div class="tiles" id="idom"></div>
+<button id="iall" style="margin-top:22px">Tout afficher</button></div>
+<div id="iview" hidden><div class="ibar2"><button id="iback">← Inventaire</button><h2 id="ivt"></h2></div>
+<div class="tools"><input id="isearch" type="search" placeholder="Rechercher un produit ou une référence" aria-label="Rechercher"></div>
+<div id="ilist"></div></div>
 <div class="pad"></div>
 <div id="ibar"><div class="in"><span class="n" id="itot"></span><span id="iask">Vider l'inventaire ? <button id="iyes">Oui</button><button id="ino">Non</button></span><button id="iclear">Vider</button><button class="main" id="ipdf">Exporter l'inventaire</button></div></div>
 </div>

@@ -7,7 +7,7 @@ data = json.dumps(CATS, ensure_ascii=False)
 html = r'''<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fiches de commande</title>
+<title>Outil Antiquaires</title>
 <meta name="claude:search" content="Fiches de commande d'un restaurant, rangées par catégorie et par fournisseur : crèmerie, poissons, fruits et légumes, viandes et charcuteries, choucroute, économat. On saisit la quantité de chaque produit, puis un récapitulatif par fournisseur se remplit et peut être copié. Tons neutres crème et brun, bandeaux de couleur par catégorie, comme un bon de commande.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -43,7 +43,7 @@ nav a b{font-weight:500;color:var(--mute);margin-left:6px}
 .bt small{font-size:14px;color:var(--mute)}
 .tomenu{min-height:36px;padding:0 12px;font-size:14px;margin-top:20px}
 </style>
-<div id="menu"><h1>Commandes &amp; inventaire</h1><p>Que veux-tu faire ?</p>
+<div id="menu"><h1>Outil Antiquaires</h1><p>Que veux-tu faire ?</p>
 <div class="big">
 <button class="bt" id="gocmd" style="--tb:#F6E9D3;--tc:#5C3A0A"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v3H9z"/><path d="M7 4.5H5.5A1.5 1.5 0 0 0 4 6v14a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 20V6a1.5 1.5 0 0 0-1.5-1.5H17"/><path d="M8 11h8M8 15h8M8 19h5"/></svg></span><span><b>Commandes</b><small>Fiches de commande par fournisseur ou par domaine</small></span></button>
 <button class="bt" id="goinv" style="--tb:#E2EEFA;--tc:#0C447C"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/><path d="M7.5 5l9 4"/></svg></span><span><b>Inventaire</b><small>Stock en chambre froide, congélateur et économat</small></span></button>
@@ -209,6 +209,7 @@ const LOGOS=__LOGOS__;const FILL={'Pierre Gay':'#3b1701','Terre Azur / Reynaud':
 const mono=n=>{if(n.includes('/')){const p=n.split('/').map(x=>x.trim());return (p[0][0]+p[1][0]).toUpperCase()}const w=n.replace(/[^\p{L}\s]/gu,' ').split(/\s+/).filter(x=>x&&!/^(la|le|les|de|du|à|a)$/i.test(x));return (w.length>1?w[0][0]+w[1][0]:(w[0]||'?').slice(0,2)).toUpperCase()};
 const tile=(attr,ic,name,sub,tot,f,bg,ink)=>`<button class="tile" ${attr} style="--tb:${bg};--tc:${ink}">${f?`<span class="bd">${f} à commander</span>`:''}<span class="ic">${ic}</span><span class="tx"><span class="nm">${esc(name)}</span><span class="sb">${esc(sub)}</span><span class="sb">${tot} produit${tot>1?'s':''}</span></span><span class="ar">›</span></button>`;
 const fixFill=()=>document.querySelectorAll('.tile img.fill').forEach(i=>i.parentNode.style.setProperty('--lb',i.dataset.bg));
+window.__T={tile,mono,LOGOS,FILL,isDark,fixFill};
 const tiles=()=>{const d=isDark();document.getElementById('tsup').innerHTML=SUPS.map((o,i)=>{let tot=0,f=0;CATS.forEach(c=>c.sups.forEach(s=>{if(s.name===o.n){tot+=s.groups.reduce((b,g)=>b+g[1].length,0);f+=filled(c,s)}}));const c=o.cats[0];return tile(`data-sup="${i}"${LOGOS[o.n]?' data-logo':''}`,LOGOS[o.n]?`<img src="${LOGOS[o.n]}" alt=""${FILL[o.n]?` class="fill" data-bg="${FILL[o.n]}"`:''}>`:o.n==='Fournisseur à préciser'?'?':esc(mono(o.n)),o.n,o.cats.map(c=>c.name).join(' · '),tot,f,d?c.dbg:c.bg,d?c.dink:c.ink)}).join('');
 document.getElementById('tcat').innerHTML=CATS.map(c=>tile(`data-cat="${c.id}"`,`<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[c.id]||ICONS.economat}</svg>`,c.name,c.sups.map(s=>s.name).join(' · '),count(c),c.sups.reduce((a,s)=>a+filled(c,s),0),d?c.dbg:c.bg,d?c.dink:c.ink)).join('');fixFill()};
 const MAINEL=[document.getElementById('nav'),grid,document.getElementById('recap')];

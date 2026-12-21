@@ -6,11 +6,11 @@ D="/mnt/project-files/Moved chats/Projet de commande et inventaire-e9aeb4cb"
 cd $W && python3 build_page.py src page.html
 python3 - <<'PY'
 s=open('/home/user/work/page.html').read()
-p=s.replace('<title>Fiches de commande</title>','<title>Fiches de commande</title>\n<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#4A2F1C"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">',1)
+p=s.replace('<title>Outil Antiquaires</title>','<title>Outil Antiquaires</title>\n<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#4A2F1C"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">',1)
 i=p.rfind('</body></html>');p=p[:i]+"<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>\n"+p[i:]
 open('/home/user/work/pwa/index.html','w').write(p)
 import os
-open(os.path.expanduser('~/apk/assets/index.html'),'w').write(s.replace('<title>Fiches de commande</title>','<title>Fiches de commande</title>\n<meta name="theme-color" content="#4A2F1C">',1))
+open(os.path.expanduser('~/apk/assets/index.html'),'w').write(s.replace('<title>Outil Antiquaires</title>','<title>Outil Antiquaires</title>\n<meta name="theme-color" content="#4A2F1C">',1))
 PY
 V=$1; sed -i -E "s/android:versionCode=\"[0-9]+\" android:versionName=\"[^\"]+\"/android:versionCode=\"$V\" android:versionName=\"1.$V\"/" $A/AndroidManifest.xml
 OLD=$(grep -o "fiches-v[0-9]*" $W/pwa/sw.js); sed -i "s/$OLD/fiches-v$((${OLD#fiches-v}+1))/" $W/pwa/sw.js

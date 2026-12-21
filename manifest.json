@@ -1,6 +1,6 @@
 {
- "name": "Fiches de commande",
- "short_name": "Commandes",
+ "name": "Outil Antiquaires",
+ "short_name": "Antiquaires",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
