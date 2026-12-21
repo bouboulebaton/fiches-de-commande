@@ -67,7 +67,7 @@ document.getElementById('ino').addEventListener('click',()=>iask.classList.remov
 document.getElementById('iyes').addEventListener('click',()=>{st.q={};st.x={};save();fill();iask.classList.remove('show')});
 let dl=null;try{window.claude?.use?.('downloads')?.then(d=>{dl=d},()=>{})}catch(e){}
 const fmtD=s=>{if(!s)return '';const [y,m,d]=s.split('-');return d+'/'+m+'/'+y};
-document.getElementById('ipdf').addEventListener('click',()=>{if(!window.jspdf)return;
+const doPdf=()=>{if(!window.jspdf)return;
 const inV=r=>!view||view.t==='all'||(view.t==='sup'?r.s===view.v:r.sec===view.v);const R=ROWS().filter(r=>inV(r)&&qty(r)>0&&(!r.free||r.n));if(!R.length){document.getElementById('itot').innerHTML='Saisis au moins une quantité.';setTimeout(calc,2000);return}
 const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});const W=210,M=14;let y=M;
 const ink=[43,38,34],mute=[122,112,102],acc=[74,47,28],line=[217,207,194];
@@ -88,7 +88,39 @@ const name='Inventaire-'+(document.getElementById('idate').value||'')+'.pdf';
 const ok=t=>{const el=document.getElementById('itot');el.innerHTML=t;setTimeout(calc,2500)};
 if(window.Android&&window.Android.savePdf){window.Android.savePdf(doc.output('datauristring').split(',')[1],name);ok('PDF enregistré dans Téléchargements.')}
 else if(dl){dl.save({filename:name,data:doc.output('blob')}).then(()=>ok('PDF téléchargé.'),()=>ok('Téléchargement annulé.'))}
-else{doc.save(name);ok('PDF téléchargé.')}});
+else{doc.save(name);ok('PDF téléchargé.')}};
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}})();
+const zip=files=>{const enc=new TextEncoder();const parts=[],cen=[];let off=0;
+files.forEach(([name,txt])=>{const nb=enc.encode(name),d=enc.encode(txt),crc=CRC(d);const h=new DataView(new ArrayBuffer(30));
+h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(8,0,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nb.length,true);
+parts.push(new Uint8Array(h.buffer),nb,d);const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+cen.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+d.length});
+const cs=cen.reduce((a,x)=>a+x.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})};
+const xe=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
+const doXlsx=()=>{const inV=r=>!view||view.t==='all'||(view.t==='sup'?r.s===view.v:r.sec===view.v);const R=ROWS().filter(r=>inV(r)&&qty(r)>0&&(!r.free||r.n));
+if(!R.length){document.getElementById('itot').innerHTML='Saisis au moins une quantité.';setTimeout(calc,2000);return}
+const col=i=>String.fromCharCode(65+i);const S=(c,r,v,st)=>`<c r="${col(c)}${r}" t="inlineStr"${st?` s="${st}"`:''}><is><t xml:space="preserve">${xe(v)}</t></is></c>`;const N=(c,r,v,st)=>`<c r="${col(c)}${r}"${st?` s="${st}"`:''}><v>${v}</v></c>`;const Fm=(c,r,f,st)=>`<c r="${col(c)}${r}"${st?` s="${st}"`:''}><f>${f}</f></c>`;
+const d=document.getElementById('idate').value;const rows=[];let r=1;
+rows.push(`<row r="${r}">${S(0,r,'Inventaire du '+fmtD(d),1)}</row>`);r+=2;
+const H=['Fournisseur','Domaine','Réf.','Produit','Unité','Prix unitaire (€ HT)','Quantité','Valeur (€ HT)'];rows.push(`<row r="${r}">${H.map((h,i)=>S(i,r,h,1)).join('')}</row>`);const first=r+1;r++;
+INV.map(o=>o.s).forEach(s=>R.filter(x=>x.s===s).forEach(x=>{rows.push(`<row r="${r}">${S(0,r,x.s)}${S(1,r,x.free?'':x.sec)}${S(2,r,x.ref||'')}${S(3,r,x.n)}${S(4,r,x.u||'')}${N(5,r,+x.pu||0,2)}${N(6,r,qty(x),4)}${Fm(7,r,`F${r}*G${r}`,2)}</row>`);r++}));
+const last=r-1;r++;rows.push(`<row r="${r}">${S(6,r,'Total',1)}${Fm(7,r,`SUM(H${first}:H${last})`,3)}</row>`);
+const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="${first-1}" topLeftCell="A${first}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="18" customWidth="1"/><col min="2" max="2" width="16" customWidth="1"/><col min="3" max="3" width="10" customWidth="1"/><col min="4" max="4" width="44" customWidth="1"/><col min="5" max="5" width="8" customWidth="1"/><col min="6" max="8" width="16" customWidth="1"/></cols><sheetData>${rows.join('')}</sheetData><autoFilter ref="A${first-1}:H${last}"/></worksheet>`;
+const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.00\ &quot;€&quot;"/><numFmt numFmtId="165" formatCode="0.###"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf/><xf fontId="1" applyFont="1"/><xf numFmtId="164" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" applyNumberFormat="1" applyFont="1"/><xf numFmtId="165" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+const blob=zip([['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Inventaire" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Inventaire!$A$'+(first-1)+':$H$'+last+'</definedName></definedNames></workbook>'],
+['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+['xl/worksheets/sheet1.xml',sheet],['xl/styles.xml',styles]]);
+const name='Inventaire-'+(d||'')+'.xlsx';const ok=t=>{const el=document.getElementById('itot');el.innerHTML=t;setTimeout(calc,2500)};
+if(window.Android&&window.Android.saveFile){const fr=new FileReader();fr.onload=()=>{window.Android.saveFile(String(fr.result).split(',')[1],name,blob.type);ok('Fichier Excel enregistré dans Téléchargements.')};fr.readAsDataURL(blob)}
+else if(dl){dl.save({filename:name,data:blob}).then(()=>ok('Fichier Excel téléchargé.'),()=>ok('Téléchargement annulé.'))}
+else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);ok('Fichier Excel téléchargé.')}};
+const xm=document.getElementById('ixmenu');
+document.getElementById('ipdf').addEventListener('click',e=>{e.stopPropagation();xm.hidden=!xm.hidden});
+xm.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;xm.hidden=true;if(b.dataset.x==='pdf')doPdf();else doXlsx()});
+document.addEventListener('click',e=>{if(!xm.hidden&&!xm.contains(e.target))xm.hidden=true});
 
 const menu=document.getElementById('imenu'),form=document.getElementById('iform');let mk=null,fm=null;
 const closeMenu=()=>{menu.hidden=true;menu.classList.remove('ask');mk=null};

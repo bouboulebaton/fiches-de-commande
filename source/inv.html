@@ -59,6 +59,7 @@
 #iform .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
 #iform .err{color:#B3261E;font-size:14px;min-height:0}
 #ireset{margin:22px 0 0 8px;border:0;background:transparent;color:var(--mute);text-decoration:underline;font-size:14px}
+.xwrap{position:relative}#ixmenu{position:absolute;right:0;bottom:calc(100% + 8px);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:6px;min-width:250px;z-index:20}#ixmenu[hidden]{display:none}#ixmenu button{border:0;background:transparent;text-align:left;min-height:42px;padding:0 12px;border-radius:8px;font-size:15px}#ixmenu button:hover{background:var(--bg)}
 @media print{#inv .act{display:none!important}#ibar,#inv .tools,.tomenu{display:none!important}#inv tr:not(.on):not(.sec),#inv .icard:not(:has(tr.on)){display:none!important}}
 </style>
 <button class="tomenu" data-menu>‹ Menu</button>
@@ -78,5 +79,5 @@
 <label class="ed">Prix unitaire (€)<input name="pu" inputmode="decimal" autocomplete="off"></label>
 <div class="err"></div><div class="acts"><button type="button" id="icancel">Annuler</button><button type="submit" class="main" style="background:var(--acc);color:var(--bg);border-color:var(--acc)">Enregistrer</button></div>
 <datalist id="isups"></datalist><datalist id="iunits"></datalist></div></form>
-<div id="ibar"><div class="in"><span class="n" id="itot"></span><span id="iask">Vider l'inventaire ? <button id="iyes">Oui</button><button id="ino">Non</button></span><button id="iclear">Vider</button><button class="main" id="ipdf">Exporter l'inventaire</button></div></div>
+<div id="ibar"><div class="in"><span class="n" id="itot"></span><span id="iask">Vider l'inventaire ? <button id="iyes">Oui</button><button id="ino">Non</button></span><button id="iclear">Vider</button><span class="xwrap"><button class="main" id="ipdf" aria-haspopup="menu">Exporter l'inventaire ▾</button><span id="ixmenu" role="menu" hidden><button data-x="pdf" role="menuitem">PDF</button><button data-x="xlsx" role="menuitem">Excel / Google Sheets (.xlsx)</button></span></span></div></div>
 </div>
