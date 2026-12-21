@@ -122,6 +122,8 @@ form.addEventListener('click',e=>{if(e.target===form)form.hidden=true});
 document.querySelectorAll('[data-iadd]').forEach(b=>b.addEventListener('click',()=>openForm('add',null)));
 const ireset=document.getElementById('ireset');const showReset=()=>{ireset.hidden=!(ed.add.length||Object.keys(ed.del).length||Object.keys(ed.mod).length)};
 ireset.addEventListener('click',()=>{if(ireset.dataset.c){ed={del:{},mod:{},add:[]};saveEd();delete ireset.dataset.c;ireset.textContent='Annuler toutes mes modifications de la liste';afterEdit()}else{ireset.dataset.c=1;ireset.textContent='Confirmer : revenir à la liste d\'origine ?';setTimeout(()=>{delete ireset.dataset.c;ireset.textContent='Annuler toutes mes modifications de la liste'},4000)}});
+window.__reload=window.__reload||{};window.__reload[KEY]=window.__reload[EKEY]=()=>{try{st=Object.assign({q:{},x:{},date:''},JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}if(!st.q)st.q={};if(!st.x)st.x={};
+try{ed=Object.assign({del:{},mod:{},add:[]},JSON.parse(localStorage.getItem(EKEY)||'{}'))}catch(e){}if(!ed.del)ed.del={};if(!ed.mod)ed.mod={};if(!Array.isArray(ed.add))ed.add=[];afterEdit()};
 const _render=render;render=()=>{_render();showReset()};
 render();
 }

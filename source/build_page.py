@@ -234,9 +234,11 @@ document.getElementById('gocmd').addEventListener('click',()=>{view=null;MODE('c
 document.getElementById('goinv').addEventListener('click',()=>MODE('inv'));
 document.addEventListener('click',e=>{if(e.target.closest('[data-menu]'))MODE(null)});
 const start=d=>{if(d&&d.q)st=Object.assign({q:{},u:{},x:{},date:''},d);if(!st.u)st.u={};if(!st.x)st.x={};apply();show(view);MODE(null)};
+window.__reload=window.__reload||{};window.__reload[KEY]=()=>{try{st=Object.assign({q:{},u:{},x:{},date:''},JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}if(!st.u)st.u={};if(!st.x)st.x={};if(!st.q)st.q={};apply();if(window.__mode==='cmd')show(view)};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script>
+<script>__SYNCJS__</script>
 </body></html>'''
 
 import os
@@ -246,4 +248,6 @@ ld=os.path.join(sys.argv[1],'logos');logos={os.path.splitext(os.path.basename(f)
 html=html.replace('__LOGOS__',json.dumps(logos,ensure_ascii=False))
 invd=json.dumps(json.load(open(os.path.join(sys.argv[1],'inventaire.json'),encoding='utf-8')),ensure_ascii=False).replace('<','\\u003c')
 html=html.replace('__INVHTML__',open(os.path.join(sys.argv[1],'inv.html'),encoding='utf-8').read()).replace('__INVJS__',open(os.path.join(sys.argv[1],'inv.js'),encoding='utf-8').read().replace('__INVDATA__',invd))
+fbp=os.path.join(sys.argv[1],'firebase.txt');pidv=open(fbp).read().strip() if os.path.exists(fbp) else ''
+html=html.replace('__SYNCJS__',open(os.path.join(sys.argv[1],'sync.js'),encoding='utf-8').read().replace('__FBPID__',pidv))
 open(sys.argv[2], 'w').write(html.replace('__DATA__', data).replace('__JSPDF__', jspdf))
