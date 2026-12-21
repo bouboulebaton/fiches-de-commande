@@ -1,0 +1,47 @@
+<div id="inv" hidden>
+<style>
+#inv .top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding:12px 0 8px}
+#inv h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:600;letter-spacing:-.02em}
+#inv .meta{display:flex;gap:10px;align-items:center;color:var(--mute);font-size:14px}
+#inv .meta input,#isearch{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink)}
+#inv .tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#isearch{flex:1 1 220px}
+#ichips{display:flex;gap:6px;overflow-x:auto;flex:1 1 100%}
+#ichips button{flex:none;min-height:38px;border-radius:999px;font-size:14px;padding:0 14px}
+#ichips button.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.icard{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:18px}
+.icard .ih{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:light-dark(#EFE6D8,#2E2A24);font-weight:600;font-size:17px}
+.icard .ih span{font-weight:400;font-size:13px;color:var(--mute)}
+.itab{width:100%;border-collapse:collapse;font-size:15px}
+.itab th{text-align:left;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:8px 10px;border-bottom:1px solid var(--line)}
+.itab td{padding:4px 10px;border-top:1px solid var(--line);vertical-align:middle}
+.itab .sec td{background:light-dark(#FAF5EC,#26231F);font-size:13px;color:var(--mute);font-weight:500;padding:7px 10px}
+.itab .ref{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px;width:90px}
+.itab .pu,.itab .val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.itab .pu small{color:var(--mute)}
+.itab .val{width:100px;color:var(--mute)}
+.itab tr.on .val{color:var(--ink);font-weight:600}
+.itab tr.on{background:light-dark(#FBF4E8,#2E2A24)}
+.itab .q{width:112px}
+.itab input{width:100%;height:38px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 8px}
+.itab .q input{text-align:center}
+.itab tr.x .ref input{width:80px}
+.itab tr.x .pu input{width:84px;text-align:right}
+.itab tfoot td{padding:10px;font-weight:600;border-top:2px solid var(--line)}
+@media (max-width:640px){.itab .ref{display:none}.itab th.ref{display:none}.itab .val{width:76px;font-size:13px}.itab .q{width:84px}.itab td{padding:4px 6px}}
+#ibar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+#ibar .in{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#ibar .n{flex:1;min-width:160px;font-size:14px;color:var(--mute)}
+#ibar .n b{color:var(--ink);font-size:17px}
+#ibar .main{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+#inv .pad{height:96px}
+#iask{display:none;gap:8px;align-items:center;font-size:14px}#iask.show{display:flex}
+@media print{#ibar,#inv .tools,.tomenu{display:none!important}#inv tr:not(.on):not(.sec),#inv .icard:not(:has(tr.on)){display:none!important}}
+</style>
+<button class="tomenu" data-menu>‹ Menu</button>
+<div class="top"><h1>Inventaire</h1><div class="meta"><label for="idate">Inventaire du</label><input type="date" id="idate"></div></div>
+<div class="tools"><input id="isearch" type="search" placeholder="Rechercher un produit ou une référence" aria-label="Rechercher"><div id="ichips"></div></div>
+<div id="ilist"></div>
+<div class="pad"></div>
+<div id="ibar"><div class="in"><span class="n" id="itot"></span><span id="iask">Vider l'inventaire ? <button id="iyes">Oui</button><button id="ino">Non</button></span><button id="iclear">Vider</button><button class="main" id="ipdf">Exporter l'inventaire</button></div></div>
+</div>

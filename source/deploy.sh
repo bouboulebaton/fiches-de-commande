@@ -22,7 +22,7 @@ $BT/apksigner verify out/FichesDeCommande.apk 2>&1 | grep -v Picked || true
 cp out/FichesDeCommande.apk /mnt/project-files/FichesDeCommande.apk; cp AndroidManifest.xml $P/android-source/
 cp $W/pwa/* $P/; rm -f /mnt/project-files/app-fiches-commande.zip; zip -qj /mnt/project-files/app-fiches-commande.zip $W/pwa/*
 cp $W/build_page.py $W/build_print.py $W/src/data.py $W/deploy.sh "$D/"
-cp $W/pwa/* $R/; cp out/FichesDeCommande.apk $R/; cp $W/build_page.py $W/build_print.py $W/src/data.py $W/deploy.sh $R/source/; mkdir -p $R/source/logos; cp $W/src/logos/* $R/source/logos/; cp AndroidManifest.xml $R/source/android/
+cp $W/pwa/* $R/; cp out/FichesDeCommande.apk $R/; cp $W/build_page.py $W/build_print.py $W/src/data.py $W/deploy.sh $R/source/; mkdir -p $R/source/logos; cp $W/src/logos/* $R/source/logos/; cp $W/src/inv.html $W/src/inv.js $W/src/inventaire.json $R/source/; cp $W/src/inv.html $W/src/inv.js $W/src/inventaire.json "$D/"; cp AndroidManifest.xml $R/source/android/
 cd $R && git add -A && git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit -qm "$2
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

@@ -30,6 +30,26 @@ nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:10p
 nav a b{font-weight:500;color:var(--mute);margin-left:6px}
 </style>
 <main>
+<style>
+#menu{padding:28px 0}
+#menu h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:600;letter-spacing:-.02em}
+#menu p{margin:0 0 26px;color:var(--mute)}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.bt{display:flex;align-items:center;gap:18px;text-align:left;padding:26px 24px;min-height:140px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(60,40,20,.06),0 6px 20px rgba(60,40,20,.07);transition:transform .15s,box-shadow .15s}
+.bt:hover{transform:translateY(-3px);box-shadow:0 3px 6px rgba(60,40,20,.08),0 14px 30px rgba(60,40,20,.12)}
+.bt .ic{flex:none;width:76px;height:76px;border-radius:20px;display:grid;place-items:center;background:var(--tb);color:var(--tc)}
+.bt .ic svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bt b{display:block;font-size:24px;font-weight:600;margin-bottom:4px}
+.bt small{font-size:14px;color:var(--mute)}
+.tomenu{min-height:36px;padding:0 12px;font-size:14px;margin-top:20px}
+</style>
+<div id="menu"><h1>Commandes &amp; inventaire</h1><p>Que veux-tu faire ?</p>
+<div class="big">
+<button class="bt" id="gocmd" style="--tb:#F6E9D3;--tc:#5C3A0A"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v3H9z"/><path d="M7 4.5H5.5A1.5 1.5 0 0 0 4 6v14a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 20V6a1.5 1.5 0 0 0-1.5-1.5H17"/><path d="M8 11h8M8 15h8M8 19h5"/></svg></span><span><b>Commandes</b><small>Fiches de commande par fournisseur ou par domaine</small></span></button>
+<button class="bt" id="goinv" style="--tb:#E2EEFA;--tc:#0C447C"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/><path d="M7.5 5l9 4"/></svg></span><span><b>Inventaire</b><small>Stock en chambre froide, congélateur et économat</small></span></button>
+</div></div>
+<div id="cmdwrap" hidden>
+<button class="tomenu" data-menu>‹ Menu</button>
 <header><h1>Fiches de commande</h1>
 <div class="meta"><label for="date">Commande du</label><input type="date" id="date"></div></header>
 <style>
@@ -118,8 +138,11 @@ body{background:#fff}main{padding:0}header{padding:0 0 8px}
 <div class="acts"><button class="main" id="pdf">Exporter la feuille de commande</button><button id="copy">Copier la commande</button><button id="clear">Tout vider</button>
 <span id="ask">Vider toutes les quantités ? <button id="yes">Oui, vider</button><button id="no">Annuler</button></span><span id="msg" aria-live="polite"></span></div>
 </section>
+</div>
+__INVHTML__
 </main>
 <script>__JSPDF__</script>
+<script>__INVJS__</script>
 <script>
 {
 const CATS=__DATA__;
@@ -205,7 +228,11 @@ document.getElementById('clear').addEventListener('click',()=>ask.classList.add(
 document.getElementById('no').addEventListener('click',()=>ask.classList.remove('show'));
 document.getElementById('yes').addEventListener('click',()=>{st.q={};st.x={};save();apply();ask.classList.remove('show');msg('Quantités vidées.');snap()});
 if(!st.u)st.u={};if(!st.x)st.x={};
-const start=d=>{if(d&&d.q)st=Object.assign({q:{},u:{},x:{},date:''},d);if(!st.u)st.u={};if(!st.x)st.x={};apply();show(view)};
+const MODE=m=>{document.getElementById('menu').hidden=m!==null;document.getElementById('cmdwrap').hidden=m!=='cmd';document.getElementById('inv').hidden=m!=='inv';if(m==='cmd')show(view);scrollTo(0,0);window.__mode=m};
+document.getElementById('gocmd').addEventListener('click',()=>{view=null;MODE('cmd')});
+document.getElementById('goinv').addEventListener('click',()=>MODE('inv'));
+document.addEventListener('click',e=>{if(e.target.closest('[data-menu]'))MODE(null)});
+const start=d=>{if(d&&d.q)st=Object.assign({q:{},u:{},x:{},date:''},d);if(!st.u)st.u={};if(!st.x)st.x={};apply();show(view);MODE(null)};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script>
@@ -216,4 +243,6 @@ jspdf=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'jspdf.umd.mi
 import base64,glob
 ld=os.path.join(sys.argv[1],'logos');logos={os.path.splitext(os.path.basename(f))[0].replace(' - ',' / '):'data:image/png;base64,'+base64.b64encode(open(f,'rb').read()).decode() for f in sorted(glob.glob(os.path.join(ld,'*.png')))}
 html=html.replace('__LOGOS__',json.dumps(logos,ensure_ascii=False))
+invd=json.dumps(json.load(open(os.path.join(sys.argv[1],'inventaire.json'),encoding='utf-8')),ensure_ascii=False).replace('<','\\u003c')
+html=html.replace('__INVHTML__',open(os.path.join(sys.argv[1],'inv.html'),encoding='utf-8').read()).replace('__INVJS__',open(os.path.join(sys.argv[1],'inv.js'),encoding='utf-8').read().replace('__INVDATA__',invd))
 open(sys.argv[2], 'w').write(html.replace('__DATA__', data).replace('__JSPDF__', jspdf))
