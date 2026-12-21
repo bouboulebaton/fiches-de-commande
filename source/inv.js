@@ -1,5 +1,5 @@
 {
-const INV=__INVDATA__;
+const BASE=__INVDATA__;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='inventaire-v1';
 let st={q:{},x:{},date:''};
@@ -11,28 +11,40 @@ const pu=n=>n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDig
 const id=(s,r)=>(s+'__'+r).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-');
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:0};
 let view=null;let q='';
+const EKEY='inventaire-edits-v1';
+let ed={del:{},mod:{},add:[]};try{Object.assign(ed,JSON.parse(localStorage.getItem(EKEY)||'{}'))}catch(e){}
+const saveEd=()=>{try{localStorage.setItem(EKEY,JSON.stringify(ed))}catch(e){}};
+const DORDER=['Frais','Viandes','Poissons','Fruits et légumes','Surgelé','Ambiant'];const di=d=>{const i=DORDER.indexOf(d);return i<0?99:i};
+let INV=[],DOMS=[];
+const rebuild=()=>{const all=[];
+BASE.forEach(o=>o.g.forEach(([sec,it])=>it.forEach(p=>{const k=id(o.s,p.ref);if(ed.del[k])return;all.push(Object.assign({s:o.s,sec,ref:p.ref,n:p.n,pu:p.pu,u:p.u,k},ed.mod[k]||{}))})));
+ed.add.forEach(p=>all.push(Object.assign({},p)));
+const sups=BASE.map(o=>o.s);all.forEach(p=>{if(!sups.includes(p.s))sups.push(p.s)});
+INV=sups.map(s=>{const mine=all.filter(p=>p.s===s);const secs=[...new Set(mine.map(p=>p.sec))].sort((a,b)=>di(a)-di(b));
+return {s,g:secs.map(sec=>[sec,mine.filter(p=>p.sec===sec).sort((a,b)=>a.n.localeCompare(b.n,'fr',{sensitivity:'base'}))])}}).filter(o=>o.g.length);
+DOMS=[];INV.forEach(o=>o.g.forEach(([sec])=>{if(!DOMS.includes(sec))DOMS.push(sec)}));DOMS.sort((a,b)=>di(a)-di(b))};
+rebuild();
+const byK=k=>{for(const o of INV)for(const g of o.g)for(const p of g[1])if(p.k===k)return p;return null};
 const root=document.getElementById('ilist');
-const DOMS=[];INV.forEach(o=>o.g.forEach(([sec])=>{if(!DOMS.includes(sec))DOMS.push(sec)}));
-const DORDER=['Frais','Viandes','Poissons','Fruits et légumes','Surgelé','Ambiant'];DOMS.sort((a,b)=>DORDER.indexOf(a)-DORDER.indexOf(b));
 const DCOL={'Frais':['#F6E9D3','#5C3A0A'],'Viandes':['#F5E2DC','#6E2A1A'],'Poissons':['#E2EEFA','#0C447C'],'Fruits et légumes':['#E6F0D8','#27500A'],'Surgelé':['#E4F1F6','#14506A'],'Ambiant':['#E6D8C8','#4A2F1C']};
 const DICON={'Frais':'<path d="M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3z"/><path d="M7 12h10"/>','Viandes':'<path d="M15 4a5 5 0 0 1 5 5c0 4-6 6-9 9l-3 1-2-2 1-3c3-3 5-9 8-10z"/><path d="M6 18l-3 3"/>','Poissons':'<path d="M2 12c3-5 9-6 14-3l5-3v12l-5-3c-5 3-11 2-14-3z"/>','Fruits et légumes':'<path d="M5 19l9-9a3 3 0 0 1 4 4l-9 9-4-4z"/><path d="M16 8l3-3M15 5l1 3M19 9l-3-1"/>','Surgelé':'<path d="M12 2v20M4 7l16 10M20 7L4 17"/><path d="M9 3l3 2 3-2M9 21l3-2 3 2"/>','Ambiant':'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>'};
-const ROWS=()=>{const out=[];INV.forEach(o=>{o.g.forEach(([sec,it])=>it.forEach(p=>out.push({s:o.s,sec,ref:p.ref,n:p.n,pu:p.pu,u:p.u,k:id(o.s,p.ref)})));[0,1].forEach(i=>{const k=id(o.s,'libre-'+i);const x=st.x[k]||{};out.push({s:o.s,sec:'Autres',ref:x.ref||'',n:x.n||'',pu:num(x.pu),u:'',k,free:true})})});return out};
+const ROWS=()=>{const out=[];INV.forEach(o=>{o.g.forEach(([sec,it])=>it.forEach(p=>out.push({s:o.s,sec,ref:p.ref,n:p.n,pu:p.pu,u:p.u,k:p.k})));[0,1].forEach(i=>{const k=id(o.s,'libre-'+i);const x=st.x[k]||{};out.push({s:o.s,sec:'Autres',ref:x.ref||'',n:x.n||'',pu:num(x.pu),u:'',k,free:true})})});return out};
 const qty=r=>r.free?num((st.x[r.k]||{}).q):num(st.q[r.k]);
 const counted=(f)=>ROWS().filter(r=>f(r)&&qty(r)>0&&(!r.free||r.n)).length;
 const homeTiles=()=>{const T=window.__T;if(!T)return;const d=T.isDark();
 document.getElementById('isup').innerHTML=INV.map((o,i)=>{const n=o.g.reduce((a,g)=>a+g[1].length,0);const L=T.LOGOS[o.s];const ic=L?`<img src="${L}" alt=""${T.FILL[o.s]?` class="fill" data-bg="${T.FILL[o.s]}"`:''}>`:esc(T.mono(o.s));return T.tile(`data-isup="${i}"${L?' data-logo':''}`,ic,o.s,o.g.map(g=>g[0]).join(' · '),n,counted(r=>r.s===o.s),d?'#2E2A24':'#EFE6D8',d?'#E2C9AE':'#4A2F1C').replace(/(\d+) à commander/,(m,n)=>n+' compté'+(n>1?'s':''))}).join('');
 document.getElementById('idom').innerHTML=DOMS.map((dm,i)=>{const n=INV.reduce((a,o)=>a+o.g.filter(g=>g[0]===dm).reduce((b,g)=>b+g[1].length,0),0);const [bg,ink]=DCOL[dm]||DCOL.Ambiant;return T.tile(`data-idom="${i}"`,`<svg viewBox="0 0 24 24" aria-hidden="true">${DICON[dm]||DICON.Ambiant}</svg>`,dm,INV.filter(o=>o.g.some(g=>g[0]===dm)).map(o=>o.s).join(' · '),n,counted(r=>r.sec===dm),bg,ink).replace(/(\d+) à commander/,(m,n)=>n+' compté'+(n>1?'s':''))}).join('');T.fixFill()};
-const rowHtml=(s,p)=>{const k=id(s,p.ref);return `<tr data-k="${k}" data-t="${esc((p.ref+' '+p.n).toLowerCase())}"><td class="ref">${esc(p.ref)}</td><td>${esc(p.n)}</td><td class="pu">${pu(p.pu)} €<small> / ${esc(p.u)}</small></td><td class="q"><input type="text" inputmode="decimal" aria-label="Quantité ${esc(p.n)}" data-k="${k}"></td><td class="val"></td></tr>`};
-const freeHtml=s=>`<tr class="sec"><td colspan="5">Autres produits</td></tr>`+[0,1].map(i=>{const k=id(s,'libre-'+i);return `<tr class="x" data-k="${k}" data-t=""><td class="ref"><input data-f="ref" data-x="${k}" placeholder="Réf." aria-label="Référence"></td><td><input data-f="n" data-x="${k}" placeholder="Autre produit" aria-label="Produit"></td><td class="pu"><input data-f="pu" data-x="${k}" inputmode="decimal" placeholder="Prix" aria-label="Prix unitaire"></td><td class="q"><input data-f="q" data-x="${k}" inputmode="decimal" aria-label="Quantité"></td><td class="val"></td></tr>`}).join('');
-const card=(title,n,body)=>`<section class="icard"><div class="ih">${esc(title)}<span>${n} produits</span></div><table class="itab"><thead><tr><th class="ref">Réf.</th><th>Produit</th><th class="pu">Prix unitaire</th><th class="q">Quantité</th><th class="val">Valeur</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td colspan="4">Total ${esc(title)}</td><td class="val ctot"></td></tr></tfoot></table></section>`;
-const render=()=>{const home=!view;document.getElementById('ihome').hidden=!home;document.getElementById('iview').hidden=home;
+const rowHtml=(s,p)=>{const k=p.k;return `<tr data-k="${k}" data-t="${esc((p.ref+' '+p.n).toLowerCase())}"><td class="ref">${esc(p.ref)}</td><td>${esc(p.n)}</td><td class="pu">${pu(p.pu)} €<small> / ${esc(p.u)}</small></td><td class="q"><input type="text" inputmode="decimal" aria-label="Quantité ${esc(p.n)}" data-k="${k}"></td><td class="val"></td><td class="act"><button class="dots" data-m="${k}" aria-label="Options ${esc(p.n)}">⋮</button></td></tr>`};
+const freeHtml=s=>`<tr class="sec"><td colspan="6">Autres produits</td></tr>`+[0,1].map(i=>{const k=id(s,'libre-'+i);return `<tr class="x" data-k="${k}" data-t=""><td class="ref"><input data-f="ref" data-x="${k}" placeholder="Réf." aria-label="Référence"></td><td><input data-f="n" data-x="${k}" placeholder="Autre produit" aria-label="Produit"></td><td class="pu"><input data-f="pu" data-x="${k}" inputmode="decimal" placeholder="Prix" aria-label="Prix unitaire"></td><td class="q"><input data-f="q" data-x="${k}" inputmode="decimal" aria-label="Quantité"></td><td class="val"></td><td class="act"></td></tr>`}).join('');
+const card=(title,n,body)=>`<section class="icard"><div class="ih">${esc(title)}<span>${n} produits</span></div><table class="itab"><thead><tr><th class="ref">Réf.</th><th>Produit</th><th class="pu">Prix unitaire</th><th class="q">Quantité</th><th class="val">Valeur</th><th class="act"></th></tr></thead><tbody>${body}</tbody><tfoot><tr><td colspan="4">Total ${esc(title)}</td><td class="val ctot"></td><td class="act"></td></tr></tfoot></table></section>`;
+let render=()=>{const home=!view;document.getElementById('ihome').hidden=!home;document.getElementById('iview').hidden=home;
 if(home){root.innerHTML='';homeTiles();fill();return}
 let html='';
 if(view.t==='dom'){const dm=view.v;document.getElementById('ivt').textContent=dm;
 const parts=INV.map(o=>{const g=o.g.find(g=>g[0]===dm);return g?[o.s,g[1]]:null}).filter(Boolean);
-html=card(dm,parts.reduce((a,p)=>a+p[1].length,0),parts.map(([s,it])=>`<tr class="sec"><td colspan="5">${esc(s)}</td></tr>`+it.map(p=>rowHtml(s,p)).join('')).join(''))}
+html=card(dm,parts.reduce((a,p)=>a+p[1].length,0),parts.map(([s,it])=>`<tr class="sec"><td colspan="6">${esc(s)}</td></tr>`+it.map(p=>rowHtml(s,p)).join('')).join(''))}
 else{const L=INV.filter(o=>view.t==='all'||o.s===view.v);document.getElementById('ivt').textContent=view.t==='all'?'Tous les produits':view.v;
-html=L.map(o=>card(o.s,o.g.reduce((a,g)=>a+g[1].length,0),o.g.map(([sec,it])=>`<tr class="sec"><td colspan="5">${esc(sec)}</td></tr>`+it.map(p=>rowHtml(o.s,p)).join('')).join('')+freeHtml(o.s))).join('')}
+html=L.map(o=>card(o.s,o.g.reduce((a,g)=>a+g[1].length,0),o.g.map(([sec,it])=>`<tr class="sec"><td colspan="6">${esc(sec)}</td></tr>`+it.map(p=>rowHtml(o.s,p)).join('')).join('')+freeHtml(o.s))).join('')}
 root.innerHTML=html;fill();search()};
 const fill=()=>{document.getElementById('idate').value=st.date||new Date().toISOString().slice(0,10);
 root.querySelectorAll('.q input[data-k]').forEach(i=>{i.value=st.q[i.dataset.k]??''});
@@ -77,5 +89,39 @@ const ok=t=>{const el=document.getElementById('itot');el.innerHTML=t;setTimeout(
 if(window.Android&&window.Android.savePdf){window.Android.savePdf(doc.output('datauristring').split(',')[1],name);ok('PDF enregistré dans Téléchargements.')}
 else if(dl){dl.save({filename:name,data:doc.output('blob')}).then(()=>ok('PDF téléchargé.'),()=>ok('Téléchargement annulé.'))}
 else{doc.save(name);ok('PDF téléchargé.')}});
+
+const menu=document.getElementById('imenu'),form=document.getElementById('iform');let mk=null,fm=null;
+const closeMenu=()=>{menu.hidden=true;menu.classList.remove('ask');mk=null};
+root.addEventListener('click',e=>{const b=e.target.closest('.dots');if(!b)return;e.stopPropagation();if(mk===b.dataset.m&&!menu.hidden){closeMenu();return}
+mk=b.dataset.m;menu.classList.remove('ask');menu.hidden=false;const r=b.getBoundingClientRect();const h=menu.offsetHeight,w=menu.offsetWidth;
+menu.style.top=Math.max(8,(r.bottom+h+8>innerHeight?r.top-h-4:r.bottom+4))+'px';menu.style.right=Math.max(8,innerWidth-r.right)+'px'});
+document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target))closeMenu()});
+addEventListener('scroll',()=>{if(!menu.hidden)closeMenu()},{passive:true});
+const delK=k=>{const a=ed.add.findIndex(p=>p.k===k);if(a>=0)ed.add.splice(a,1);else{ed.del[k]=1;delete ed.mod[k]}delete st.q[k];save();saveEd()};
+menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=mk;e.stopPropagation();
+if(b.dataset.a==='del'){menu.classList.add('ask');return}
+if(b.dataset.a==='no'){menu.classList.remove('ask');return}
+if(b.dataset.a==='yes'){delK(k);closeMenu();afterEdit();return}
+closeMenu();openForm(b.dataset.a,k)});
+const F=n=>form.querySelector(`[name="${n}"]`);
+const openForm=(mode,k)=>{fm={mode,k};const p=k?byK(k):{s:view&&view.t==='sup'?view.v:(INV[0]||{}).s||'',sec:view&&view.t==='dom'?view.v:'Frais',ref:'',n:'',pu:'',u:'kg'};
+document.getElementById('isups').innerHTML=INV.map(o=>`<option value="${esc(o.s)}">`).join('');
+const us=new Set();INV.forEach(o=>o.g.forEach(g=>g[1].forEach(x=>us.add(x.u))));document.getElementById('iunits').innerHTML=[...us].filter(Boolean).sort().map(u=>`<option value="${esc(u)}">`).join('');
+F('sec').innerHTML=DORDER.map(d=>`<option${d===p.sec?' selected':''}>${esc(d)}</option>`).join('');
+F('s').value=p.s;F('ref').value=p.ref;F('n').value=p.n;F('pu').value=p.pu===''?'':String(p.pu).replace('.',',');F('u').value=p.u;
+form.querySelector('h3').textContent=mode==='add'?'Ajouter un produit':mode==='move'?'Déplacer « '+p.n+' »':'Modifier le produit';
+form.classList.toggle('move',mode==='move');form.querySelector('.err').textContent='';form.hidden=false;(mode==='move'?F('s'):F('n')).focus()};
+const afterEdit=()=>{rebuild();if(view&&view.t==='sup'&&!INV.some(o=>o.s===view.v))view=null;if(view&&view.t==='dom'&&!DOMS.includes(view.v))view=null;render()};
+form.addEventListener('submit',e=>{e.preventDefault();const v={s:F('s').value.trim(),sec:F('sec').value,ref:F('ref').value.trim(),n:F('n').value.trim(),pu:num(F('pu').value),u:F('u').value.trim()};
+if(!v.s||!v.n){form.querySelector('.err').textContent='Indique au moins le fournisseur et le nom du produit.';return}
+if(fm.mode==='add'){ed.add.push(Object.assign({k:'main-'+Date.now().toString(36)},v))}
+else{const a=ed.add.find(p=>p.k===fm.k);if(a)Object.assign(a,v);else ed.mod[fm.k]=v}
+saveEd();form.hidden=true;afterEdit()});
+document.getElementById('icancel').addEventListener('click',()=>{form.hidden=true});
+form.addEventListener('click',e=>{if(e.target===form)form.hidden=true});
+document.querySelectorAll('[data-iadd]').forEach(b=>b.addEventListener('click',()=>openForm('add',null)));
+const ireset=document.getElementById('ireset');const showReset=()=>{ireset.hidden=!(ed.add.length||Object.keys(ed.del).length||Object.keys(ed.mod).length)};
+ireset.addEventListener('click',()=>{if(ireset.dataset.c){ed={del:{},mod:{},add:[]};saveEd();delete ireset.dataset.c;ireset.textContent='Annuler toutes mes modifications de la liste';afterEdit()}else{ireset.dataset.c=1;ireset.textContent='Confirmer : revenir à la liste d\'origine ?';setTimeout(()=>{delete ireset.dataset.c;ireset.textContent='Annuler toutes mes modifications de la liste'},4000)}});
+const _render=render;render=()=>{_render();showReset()};
 render();
 }

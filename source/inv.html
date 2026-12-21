@@ -35,16 +35,48 @@
 #ibar .main{background:var(--acc);color:var(--bg);border-color:var(--acc)}
 #inv .pad{height:96px}
 #iask{display:none;gap:8px;align-items:center;font-size:14px}#iask.show{display:flex}
-@media print{#ibar,#inv .tools,.tomenu{display:none!important}#inv tr:not(.on):not(.sec),#inv .icard:not(:has(tr.on)){display:none!important}}
+#inv .itab .act{width:40px;padding:0 4px 0 0;text-align:center}
+#inv .dots{min-height:36px;width:36px;padding:0;border:0;background:transparent;font-size:22px;line-height:1;color:var(--mute);border-radius:8px}
+#inv .dots:hover{background:var(--bg);color:var(--ink)}
+#imenu{position:fixed;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:6px;display:flex;flex-direction:column;min-width:230px}
+#imenu[hidden]{display:none}
+#imenu button{border:0;background:transparent;text-align:left;min-height:40px;padding:0 12px;border-radius:8px;font-size:15px}
+#imenu button:hover{background:var(--bg)}
+#imenu .d{color:#B3261E}
+#imenu .q{display:none;font-size:14px;padding:6px 12px 2px;color:var(--mute)}
+#imenu .yn{display:none;gap:6px;padding:4px 6px}
+#imenu.ask .q,#imenu.ask .yn{display:flex}#imenu.ask .m{display:none}
+#imenu .yn button{flex:1 1 auto;text-align:center;border:1px solid var(--line);padding:0 10px;white-space:nowrap}
+#imenu .yn .d{background:#B3261E;color:#fff;border-color:#B3261E}
+#iform{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:16px}
+#iform[hidden]{display:none}
+#iform .box{background:var(--card);border-radius:16px;padding:20px;width:min(460px,100%);max-height:90vh;overflow:auto;display:grid;gap:12px}
+#iform h3{margin:0 0 4px;font-size:20px}
+#iform label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+#iform input,#iform select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink)}
+#iform .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#iform.move .ed{display:none}
+#iform .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+#iform .err{color:#B3261E;font-size:14px;min-height:0}
+#ireset{margin:22px 0 0 8px;border:0;background:transparent;color:var(--mute);text-decoration:underline;font-size:14px}
+@media print{#inv .act{display:none!important}#ibar,#inv .tools,.tomenu{display:none!important}#inv tr:not(.on):not(.sec),#inv .icard:not(:has(tr.on)){display:none!important}}
 </style>
 <button class="tomenu" data-menu>‹ Menu</button>
 <div class="top"><h1>Inventaire</h1><div class="meta"><label for="idate">Inventaire du</label><input type="date" id="idate"></div></div>
 <div id="ihome"><h2 class="ih2">Inventaire par fournisseur</h2><div class="tiles" id="isup"></div>
 <h2 class="ih2">Par domaine</h2><div class="tiles" id="idom"></div>
-<button id="iall" style="margin-top:22px">Tout afficher</button></div>
+<button id="iall" style="margin-top:22px">Tout afficher</button> <button data-iadd style="margin-top:22px">+ Ajouter un produit</button><br><button id="ireset" hidden>Annuler toutes mes modifications de la liste</button></div>
 <div id="iview" hidden><div class="ibar2"><button id="iback">← Inventaire</button><h2 id="ivt"></h2></div>
-<div class="tools"><input id="isearch" type="search" placeholder="Rechercher un produit ou une référence" aria-label="Rechercher"></div>
+<div class="tools"><input id="isearch" type="search" placeholder="Rechercher un produit ou une référence" aria-label="Rechercher"><button data-iadd>+ Ajouter un produit</button></div>
 <div id="ilist"></div></div>
 <div class="pad"></div>
+<div id="imenu" hidden role="menu"><button class="m" data-a="edit" role="menuitem">✎ Modifier</button><button class="m" data-a="move" role="menuitem">⇄ Déplacer</button><button class="m d" data-a="del" role="menuitem">🗑 Supprimer</button><span class="q">Supprimer ce produit ?</span><span class="yn"><button data-a="no">Non</button><button class="d" data-a="yes">Supprimer</button></span></div>
+<form id="iform" hidden><div class="box"><h3></h3>
+<div class="two"><label>Fournisseur<input name="s" list="isups" autocomplete="off"></label><label>Domaine<select name="sec"></select></label></div>
+<label class="ed">Nom du produit<input name="n" autocomplete="off"></label>
+<div class="two ed"><label>Référence<input name="ref" autocomplete="off"></label><label>Unité<input name="u" list="iunits" autocomplete="off"></label></div>
+<label class="ed">Prix unitaire (€)<input name="pu" inputmode="decimal" autocomplete="off"></label>
+<div class="err"></div><div class="acts"><button type="button" id="icancel">Annuler</button><button type="submit" class="main" style="background:var(--acc);color:var(--bg);border-color:var(--acc)">Enregistrer</button></div>
+<datalist id="isups"></datalist><datalist id="iunits"></datalist></div></form>
 <div id="ibar"><div class="in"><span class="n" id="itot"></span><span id="iask">Vider l'inventaire ? <button id="iyes">Oui</button><button id="ino">Non</button></span><button id="iclear">Vider</button><button class="main" id="ipdf">Exporter l'inventaire</button></div></div>
 </div>
