@@ -49,6 +49,7 @@ nav a b{font-weight:500;color:var(--mute);margin-left:6px}
 <button class="bt" id="goinv" style="--tb:#E2EEFA;--tc:#0C447C"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/><path d="M7.5 5l9 4"/></svg></span><span><b>Inventaire</b><small>Stock en chambre froide, congélateur et économat</small></span></button>
 <button class="bt" id="gopre" style="--tb:#EDE3F5;--tc:#4B2A6E"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2.2 2.2 4.8-4.7"/></svg></span><span><b>Précommandes</b><small>Commandes à l'avance, même fiche que les commandes</small></span></button>
 <button class="bt" id="gorec" style="--tb:#E6F0D8;--tc:#27500A"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span><b>Récap de la semaine</b><small>Commandes et précommandes de la semaine, modifiables</small></span></button>
+<button class="bt" id="gohist" style="--tb:#ECEAE5;--tc:#3F3D38"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/></svg></span><span><b>Historique</b><small>Toutes les commandes, précommandes et inventaires</small></span></button>
 </div></div>
 <div id="cmdwrap" hidden>
 <button class="tomenu" data-menu>‹ Menu</button>
@@ -174,6 +175,31 @@ body{background:#fff}main{padding:0}header{padding:0 0 8px}
 <div id="wkbody"></div>
 <div class="acts"><button class="main" id="wkpdf">Éditer le récap (PDF)</button><span id="wkmsg" aria-live="polite"></span></div>
 </div>
+<div id="hist" hidden>
+<style>
+#hist .top{padding:20px 0 6px}#hist h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:600;letter-spacing:-.02em}
+#hist .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:4}
+#hist .tabs button[aria-selected=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+#hist .tabs b{font-weight:500;opacity:.75;margin-left:6px}
+#hist details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:12px;overflow:hidden}
+#hist summary{cursor:pointer;list-style:none;padding:14px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#hist summary::-webkit-details-marker{display:none}
+#hist summary .d{font-weight:600;font-size:16px}#hist summary .s{color:var(--mute);font-size:14px;flex:1}
+#hist summary::after{content:'›';font-size:20px;color:var(--mute);transition:transform .15s}#hist details[open] summary::after{transform:rotate(90deg)}
+#hist table{width:100%;border-collapse:collapse;font-size:15px}
+#hist td,#hist th{padding:5px 14px;border-top:1px solid var(--line);text-align:left}
+#hist th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}
+#hist td.n,#hist th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#hist tr.sp td{background:light-dark(#FAF5EC,#26231F);font-size:13px;color:var(--mute);font-weight:600}
+#hist tfoot td{font-weight:600;border-top:2px solid var(--line)}
+#hist .ha{display:flex;gap:8px;justify-content:flex-end;padding:10px 14px;border-top:1px solid var(--line)}
+#hist .empty{padding:18px 0;color:var(--mute)}
+</style>
+<button class="tomenu" data-menu>‹ Menu</button>
+<div class="top"><h1>Historique</h1></div>
+<div class="tabs" role="tablist"><button role="tab" data-h="cmd">Commandes<b></b></button><button role="tab" data-h="pre">Précommandes<b></b></button><button role="tab" data-h="inv">Inventaires<b></b></button></div>
+<div id="hbody"></div>
+</div>
 __INVHTML__
 </main>
 <script>__JSPDF__</script>
@@ -205,7 +231,7 @@ const dateEl=document.getElementById('date');
 const today=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')};
 const fmtDate=s=>{if(!s)return '';const [y,m,d]=s.split('-');return d+'/'+m+'/'+y};
 const inView=(c,s)=>!view||(view.t==='sup'?s.name===view.v:view.t==='cat'?c.id===view.v:true);
-const lines=()=>{const out=[];CATS.forEach(c=>c.sups.forEach(s=>{if(!inView(c,s))return;const it=[];s.groups.forEach(g=>g[1].forEach(([p,u])=>{const k=pid(c,s,p);const v=st.q[k];if(v&&+v>0)it.push([p,v,st.u[k]??defU(u)])}));[0,1].forEach(n=>{const o=st.x[pid(c,s,'libre-'+n)];if(o&&o.n&&o.q&&+o.q>0)it.push([o.n,o.q,o.u||''])});if(it.length)out.push({t:s.name+' · '+c.name,it})}));return out};
+const lines=()=>{const out=[];CATS.forEach(c=>c.sups.forEach(s=>{const it=[];s.groups.forEach(g=>g[1].forEach(([p,u])=>{const k=pid(c,s,p);const v=st.q[k];if(v&&+v>0)it.push([p,v,st.u[k]??defU(u)])}));[0,1].forEach(n=>{const o=st.x[pid(c,s,'libre-'+n)];if(o&&o.n&&o.q&&+o.q>0)it.push([o.n,o.q,o.u||''])});if(it.length)out.push({t:s.name+' · '+c.name,it})}));return out};
 const recap=()=>{const L=lines();const n=L.reduce((a,x)=>a+x.it.length,0);const fn=document.getElementById('fn');if(fn)fn.innerHTML=n?`<b>${n}</b> produit${n>1?'s':''} à commander`:'Aucune quantité saisie';
 document.getElementById('count').textContent=n?n+' produit'+(n>1?'s':'')+' à commander, '+L.length+' fiche'+(L.length>1?'s':'')+' fournisseur.':"Aucune quantité saisie pour l'instant.";
 document.getElementById('rs').innerHTML=L.map(x=>`<div><h3>${esc(x.t)}</h3><ul>${x.it.map(([p,v,u])=>`<li>${esc(p)} : ${esc(v)}${u?' '+esc(u):''}</li>`).join('')}</ul></div>`).join('')};
@@ -234,7 +260,7 @@ doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(x.it.length+' prod
 doc.setFontSize(11);x.it.forEach(([p,v,u])=>{need(7.5);doc.setTextColor(...ink);doc.text(String(p),M+3,y+5);doc.setFont('helvetica','bold');doc.text(String(v),W-M-32,y+5,{align:'right'});doc.setFont('helvetica','normal');doc.setTextColor(...mute);doc.text(u?String(u):'',W-M-28,y+5);y+=7.5;doc.setDrawColor(...line);doc.setLineWidth(0.2);doc.line(M,y,W-M,y)});y+=6});
 const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(...mute);doc.text('Page '+i+' / '+n,W-M,297-8,{align:'right'})}
 const name=KW[KIND].file+'-'+(dateEl.value||today())+'.pdf';record(L);
-const reset=()=>{CATS.forEach(c=>c.sups.forEach(s=>{if(!inView(c,s))return;s.groups.forEach(g=>g[1].forEach(([p])=>{delete st.q[pid(c,s,p)]}));[0,1].forEach(n=>{const k=pid(c,s,'libre-'+n);const o=st.x[k];if(o){if(o.u)st.x[k]={n:'',q:'',u:o.u};else delete st.x[k]}})}));save();apply();snap()};
+const reset=()=>{CATS.forEach(c=>c.sups.forEach(s=>{s.groups.forEach(g=>g[1].forEach(([p])=>{delete st.q[pid(c,s,p)]}));[0,1].forEach(n=>{const k=pid(c,s,'libre-'+n);const o=st.x[k];if(o){if(o.u)st.x[k]={n:'',q:'',u:o.u};else delete st.x[k]}})}));save();apply();snap()};
 if(window.Android&&window.Android.savePdf){window.Android.savePdf(doc.output('datauristring').split(',')[1],name);reset();msg('PDF enregistré, quantités remises à zéro.')}
 else if(dl){dl.save({filename:name,data:doc.output('blob')}).then(()=>{reset();msg('PDF téléchargé, quantités remises à zéro.')},()=>msg('Téléchargement annulé.'))}
 else{doc.save(name);reset();msg('PDF téléchargé, quantités remises à zéro.')}});
@@ -254,7 +280,7 @@ if(home){tiles();scrollTo(0,0);return}
 document.getElementById('nav').hidden=v.t!=='all';
 document.getElementById('vt').textContent=v.t==='sup'?v.v:v.t==='cat'?CATS.find(c=>c.id===v.v).name:'Tous les produits';
 document.querySelectorAll('section.cat').forEach(sec=>{const c=CATS.find(x=>x.id===sec.id);let any=false;sec.querySelectorAll('.sup').forEach(d=>{const s=c.sups.find(x=>x.name===d.dataset.s);const ok=inView(c,s);d.hidden=!ok;any=any||ok});sec.hidden=!any});
-document.querySelector('#recap h2').textContent=v.t==='all'?'Récapitulatif par fournisseur':'Récapitulatif · '+document.getElementById('vt').textContent;
+document.querySelector('#recap h2').textContent='Récapitulatif de toute la '+(KIND==='pre'?'précommande':'commande');
 recap();scrollTo(0,0)};
 document.getElementById('home').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='allbtn')show({t:'all'});else if(b.dataset.sup)show({t:'sup',v:SUPS[+b.dataset.sup].n});else if(b.dataset.cat)show({t:'cat',v:b.dataset.cat})});
 document.getElementById('back').addEventListener('click',()=>show(null));
@@ -314,14 +340,35 @@ const name='Recap-semaine-'+ymd(wk)+'.pdf';
 if(window.Android&&window.Android.savePdf){window.Android.savePdf(doc.output('datauristring').split(',')[1],name);wkmsg('PDF enregistré dans Téléchargements.')}
 else if(dl){dl.save({filename:name,data:doc.output('blob')}).then(()=>wkmsg('PDF téléchargé.'),()=>wkmsg('Téléchargement annulé.'))}
 else{doc.save(name);wkmsg('PDF téléchargé.')}});
-const MODE=m=>{document.getElementById('menu').hidden=m!==null;document.getElementById('cmdwrap').hidden=m!=='cmd';document.getElementById('inv').hidden=m!=='inv';document.getElementById('wk').hidden=m!=='rec';if(m==='cmd')show(view);if(m==='rec')renderWk();scrollTo(0,0);window.__mode=m};
+const IHK='inv-hist-v1';let htab='cmd';
+const rdI=()=>{let o={};try{o=JSON.parse(localStorage.getItem(IHK)||'{}')||{}}catch(e){}if(!o.o||typeof o.o!=='object')o.o={};return o};
+const eurF=n=>n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/[\u202f\u00a0]/g,' ')+' €';
+const longD=d=>{const x=pd(d);return JOURS[x.getDay()].replace(/^./,c=>c.toUpperCase())+' '+x.getDate()+' '+MOIS[x.getMonth()]+' '+x.getFullYear()};
+const hm2=t=>t?new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
+const renderHist=()=>{const R=rd().o,I=rdI().o;const C=Object.entries(R).filter(e=>e[1]&&e[1].k!=='pre'),P=Object.entries(R).filter(e=>e[1]&&e[1].k==='pre'),V=Object.entries(I).filter(e=>e[1]);
+const cnt={cmd:C.length,pre:P.length,inv:V.length};document.querySelectorAll('#hist [data-h]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.h===htab);b.querySelector('b').textContent=cnt[b.dataset.h]});
+const sortE=a=>a.sort((p,q)=>p[1].d<q[1].d?1:p[1].d>q[1].d?-1:(q[1].at||0)-(p[1].at||0));let h='';
+if(htab!=='inv'){const L=sortE(htab==='pre'?P:C);if(!L.length)h='<p class="empty">Aucune '+(htab==='pre'?'précommande':'commande')+' enregistrée pour l\'instant. Elles arrivent ici quand tu exportes la feuille en PDF.</p>';
+L.forEach(([id,x])=>{const n=x.L.reduce((a,g)=>a+g.it.length,0);h+='<details><summary><span class="d">'+longD(x.d)+'</span><span class="s">'+esc(x.L.map(g=>g.t.split(' · ')[0]).filter((v,i,a)=>a.indexOf(v)===i).join(', '))+' · '+n+' produit'+(n>1?'s':'')+(x.at?' · exportée à '+hm2(x.at):'')+'</span></summary><table><tbody>';
+x.L.forEach(g=>{h+='<tr class="sp"><td colspan="2">'+esc(g.t)+'</td></tr>';g.it.forEach(([p,v,u])=>{h+='<tr><td>'+esc(p)+'</td><td class="n">'+esc(v)+(u?' '+esc(u):'')+'</td></tr>'})});
+h+='</tbody></table><div class="ha"><button data-hdel="r|'+id+'">Supprimer</button></div></details>'})}
+else{const L=sortE(V);if(!L.length)h='<p class="empty">Aucun inventaire enregistré pour l\'instant. Ils arrivent ici quand tu exportes l\'inventaire (PDF ou Excel).</p>';
+L.forEach(([id,x])=>{h+='<details><summary><span class="d">Inventaire du '+longD(x.d)+'</span><span class="s">'+x.L.length+' produit'+(x.L.length>1?'s':'')+' · '+eurF(x.tot||0)+'</span></summary><table><thead><tr><th>Produit</th><th class="n">Prix unit.</th><th class="n">Quantité</th><th class="n">Valeur</th></tr></thead><tbody>';
+let cur='';x.L.forEach(r=>{if(r.s!==cur){cur=r.s;h+='<tr class="sp"><td colspan="4">'+esc(r.s)+'</td></tr>'}h+='<tr><td>'+esc(r.n)+'</td><td class="n">'+(r.pu?eurF(r.pu)+(r.u?' / '+esc(r.u):''):'')+'</td><td class="n">'+String(r.q).replace('.',',')+'</td><td class="n">'+(r.pu?eurF(r.pu*r.q):'')+'</td></tr>'});
+h+='</tbody><tfoot><tr><td colspan="3">Valeur totale</td><td class="n">'+eurF(x.tot||0)+'</td></tr></tfoot></table><div class="ha"><button data-hdel="i|'+id+'">Supprimer</button></div></details>'})}
+document.getElementById('hbody').innerHTML=h};
+document.querySelector('#hist .tabs').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;htab=b.dataset.h;renderHist()});
+document.getElementById('hbody').addEventListener('click',e=>{const b=e.target.closest('[data-hdel]');if(!b)return;if(!b.dataset.c){b.dataset.c=1;b.textContent='Confirmer la suppression';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='Supprimer'}},4000);return}
+const [t,id]=b.dataset.hdel.split('|');if(t==='r'){const o=rd();delete o.o[id];wr(o)}else{const o=rdI();delete o.o[id];try{localStorage.setItem(IHK,JSON.stringify(o))}catch(er){}}renderHist()});
+const MODE=m=>{document.getElementById('menu').hidden=m!==null;document.getElementById('cmdwrap').hidden=m!=='cmd';document.getElementById('inv').hidden=m!=='inv';document.getElementById('wk').hidden=m!=='rec';document.getElementById('hist').hidden=m!=='hist';if(m==='cmd')show(view);if(m==='rec')renderWk();if(m==='hist')renderHist();scrollTo(0,0);window.__mode=m};
 document.getElementById('gocmd').addEventListener('click',()=>{view=null;setKind('cmd');MODE('cmd')});
 document.getElementById('gopre').addEventListener('click',()=>{view=null;setKind('pre');MODE('cmd')});
 document.getElementById('gorec').addEventListener('click',()=>{wk=monday(new Date());MODE('rec')});
+document.getElementById('gohist').addEventListener('click',()=>{htab='cmd';MODE('hist')});
 document.getElementById('goinv').addEventListener('click',()=>MODE('inv'));
 document.addEventListener('click',e=>{if(e.target.closest('[data-menu]'))MODE(null)});
 const start=d=>{if(d&&d.q)st=Object.assign({q:{},u:{},x:{},date:''},d);if(!st.u)st.u={};if(!st.x)st.x={};apply();show(view);MODE(null)};
-window.__reload=window.__reload||{};const rl=k=>()=>{if(k!==KEY)return;loadSt();apply();if(window.__mode==='cmd')show(view)};window.__reload[KINDK.cmd]=rl(KINDK.cmd);window.__reload[KINDK.pre]=rl(KINDK.pre);window.__reload[RKEY]=()=>{if(window.__mode==='rec'&&!document.activeElement?.closest?.('#wk'))renderWk()};
+window.__reload=window.__reload||{};const rl=k=>()=>{if(k!==KEY)return;loadSt();apply();if(window.__mode==='cmd')show(view)};window.__reload[KINDK.cmd]=rl(KINDK.cmd);window.__reload[KINDK.pre]=rl(KINDK.pre);window.__reload[RKEY]=()=>{if(window.__mode==='rec'&&!document.activeElement?.closest?.('#wk'))renderWk();if(window.__mode==='hist')renderHist()};window.__reload['inv-hist-v1']=()=>{if(window.__mode==='hist')renderHist()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script>

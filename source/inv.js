@@ -67,8 +67,11 @@ document.getElementById('ino').addEventListener('click',()=>iask.classList.remov
 document.getElementById('iyes').addEventListener('click',()=>{st.q={};st.x={};save();fill();iask.classList.remove('show')});
 let dl=null;try{window.claude?.use?.('downloads')?.then(d=>{dl=d},()=>{})}catch(e){}
 const fmtD=s=>{if(!s)return '';const [y,m,d]=s.split('-');return d+'/'+m+'/'+y};
+const recordInv=()=>{const R=ROWS().filter(r=>qty(r)>0&&(!r.free||r.n));if(!R.length)return;const d=document.getElementById('idate').value||new Date().toISOString().slice(0,10);
+let o={};try{o=JSON.parse(localStorage.getItem('inv-hist-v1')||'{}')||{}}catch(e){}if(!o.o||typeof o.o!=='object')o.o={};
+const L=R.map(r=>({s:r.s,sec:r.free?'':r.sec,ref:r.ref||'',n:r.n,u:r.u||'',pu:+r.pu||0,q:qty(r)}));o.o['inv-'+d]={d,at:Date.now(),L,tot:L.reduce((a,r)=>a+r.pu*r.q,0)};try{localStorage.setItem('inv-hist-v1',JSON.stringify(o))}catch(e){}};
 const doPdf=()=>{if(!window.jspdf)return;
-const inV=r=>!view||view.t==='all'||(view.t==='sup'?r.s===view.v:r.sec===view.v);const R=ROWS().filter(r=>inV(r)&&qty(r)>0&&(!r.free||r.n));if(!R.length){document.getElementById('itot').innerHTML='Saisis au moins une quantité.';setTimeout(calc,2000);return}
+const inV=r=>!view||view.t==='all'||(view.t==='sup'?r.s===view.v:r.sec===view.v);const R=ROWS().filter(r=>inV(r)&&qty(r)>0&&(!r.free||r.n));if(!R.length){document.getElementById('itot').innerHTML='Saisis au moins une quantité.';setTimeout(calc,2000);return}recordInv();
 const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});const W=210,M=14;let y=M;
 const ink=[43,38,34],mute=[122,112,102],acc=[74,47,28],line=[217,207,194];
 const need=h=>{if(y+h>297-M-6){doc.addPage();y=M;head()}};
@@ -99,7 +102,7 @@ const cs=cen.reduce((a,x)=>a+x.length,0);const e=new DataView(new ArrayBuffer(22
 return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})};
 const xe=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
 const doXlsx=()=>{const inV=r=>!view||view.t==='all'||(view.t==='sup'?r.s===view.v:r.sec===view.v);const R=ROWS().filter(r=>inV(r)&&qty(r)>0&&(!r.free||r.n));
-if(!R.length){document.getElementById('itot').innerHTML='Saisis au moins une quantité.';setTimeout(calc,2000);return}
+if(!R.length){document.getElementById('itot').innerHTML='Saisis au moins une quantité.';setTimeout(calc,2000);return}recordInv();
 const col=i=>String.fromCharCode(65+i);const S=(c,r,v,st)=>`<c r="${col(c)}${r}" t="inlineStr"${st?` s="${st}"`:''}><is><t xml:space="preserve">${xe(v)}</t></is></c>`;const N=(c,r,v,st)=>`<c r="${col(c)}${r}"${st?` s="${st}"`:''}><v>${v}</v></c>`;const Fm=(c,r,f,st)=>`<c r="${col(c)}${r}"${st?` s="${st}"`:''}><f>${f}</f></c>`;
 const d=document.getElementById('idate').value;const rows=[];let r=1;
 rows.push(`<row r="${r}">${S(0,r,'Inventaire du '+fmtD(d),1)}</row>`);r+=2;
