@@ -1,6 +1,6 @@
 (()=>{
 const PID0='__FBPID__';const PID=PID0.startsWith('__')?'':PID0;
-const KEYS=['fiches-commande-v1','inventaire-v1','inventaire-edits-v1','precommandes-v1','recap-v1','inv-hist-v1'];
+const KEYS=['fiches-commande-v1','inventaire-v1','inventaire-edits-v1','precommandes-v1','recap-v1','inv-hist-v1','commandes-edits-v1'];
 const SK='sync-v1';let S={};try{S=JSON.parse(localStorage.getItem(SK)||'{}')||{}}catch(e){}
 const saveS=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
 const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return {}}};
