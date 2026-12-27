@@ -9,7 +9,7 @@ html = r'''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Outil Antiquaires</title>
 <meta name="claude:search" content="Fiches de commande d'un restaurant, rangées par catégorie et par fournisseur : crèmerie, poissons, fruits et légumes, viandes et charcuteries, choucroute, économat. On saisit la quantité de chaque produit, puis un récapitulatif par fournisseur se remplit et peut être copié. Tons neutres crème et brun, bandeaux de couleur par catégorie, comme un bon de commande.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#F4EFE6,#1B1916);--card:light-dark(#FFFDF9,#25221E);--ink:light-dark(#2B2622,#EDE6DC);--mute:light-dark(#7A7066,#A99F93);--line:light-dark(#E7DFD3,#3A352F);--acc:light-dark(#4A2F1C,#E2C9AE)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -43,7 +43,7 @@ nav a b{font-weight:500;color:var(--mute);margin-left:6px}
 .bt small{font-size:14px;color:var(--mute)}
 .tomenu{min-height:36px;padding:0 12px;font-size:14px;margin-top:20px}
 </style>
-<div id="menu"><h1>Outil Antiquaires</h1><p>Que veux-tu faire ?</p>
+<div id="menu"><div class="hero"><img src="__BRAND__" alt="Brasserie des Antiquaires"></div><h1>Outil de gestion</h1><p>Que veux-tu faire ?</p>
 <div class="big">
 <button class="bt" id="gocmd" style="--tb:#F6E9D3;--tc:#5C3A0A"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v3H9z"/><path d="M7 4.5H5.5A1.5 1.5 0 0 0 4 6v14a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 20V6a1.5 1.5 0 0 0-1.5-1.5H17"/><path d="M8 11h8M8 15h8M8 19h5"/></svg></span><span><b>Commandes</b><small>Fiches de commande par fournisseur ou par domaine</small></span></button>
 <button class="bt" id="goinv" style="--tb:#E2EEFA;--tc:#0C447C"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/><path d="M7.5 5l9 4"/></svg></span><span><b>Inventaire</b><small>Stock en chambre froide, congélateur et économat</small></span></button>
@@ -228,6 +228,49 @@ body{background:#fff}main{padding:0}header{padding:0 0 8px}
 </div>
 __INVHTML__
 </main>
+<style id="theme">
+:root{--bg:light-dark(#FFF7E8,#1E1D1C);--card:light-dark(#FFFFFF,#2A2826);--ink:light-dark(#2F2F2F,#EFE7D6);--mute:light-dark(#7B7366,#B3AA98);--line:light-dark(#EADFC6,#3D3A35);--acc:light-dark(#2F2F2F,#D4AC3A);--gold:light-dark(#B48C14,#D4AC3A);--gold2:#C69E21;--serif:Marcellus,'Cormorant Garamond',Georgia,serif}
+body{font-family:Montserrat,system-ui,sans-serif;font-size:15.5px;background:var(--bg)}
+h1,#menu h1,#inv h1,#wk h1,#hist h1{font-family:var(--serif);font-weight:400;letter-spacing:.01em}
+h2,.cat h2,#bar h2,.ibar2 h2,#recap h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:.01em}
+button{border-radius:4px;font-family:inherit}
+button:hover{border-color:var(--gold2)}
+.main,#fbar .main,#ibar .main,.acts .main,#wk .acts .main,#syncdlg .main,#iform [type=submit],#cform [type=submit]{background:var(--acc)!important;color:var(--bg)!important;border-color:var(--acc)!important;text-transform:uppercase;letter-spacing:.08em;font-size:13px;font-weight:600}
+.main:hover,#iform [type=submit]:hover,#cform [type=submit]:hover{background:var(--gold2)!important;border-color:var(--gold2)!important;color:#2F2F2F!important}
+#menu{padding:0 0 28px}
+#menu .hero{margin:0 -16px 26px;padding:34px 16px 30px;background:#2F2F2F;display:flex;justify-content:center;border-bottom:3px solid var(--gold2);
+background-image:repeating-linear-gradient(135deg,transparent 0 22px,rgba(198,158,33,.10) 22px 23px),repeating-linear-gradient(45deg,transparent 0 22px,rgba(198,158,33,.10) 22px 23px)}
+#menu .hero img{width:min(260px,60vw);height:auto;display:block}
+#menu h1{text-align:center;font-size:clamp(28px,4.5vw,40px);margin:0 0 4px}
+#menu>p{text-align:center;text-transform:uppercase;letter-spacing:.18em;font-size:12px;color:var(--gold);margin:0 0 28px}
+#menu>p::before,#menu>p::after{content:'';display:inline-block;width:38px;height:1px;background:var(--gold2);vertical-align:middle;margin:0 12px}
+.bt{border-radius:6px;border:1px solid var(--line);box-shadow:none;background:var(--card);position:relative;min-height:120px}
+.bt::after{content:'';position:absolute;inset:6px;border:1px solid transparent;border-radius:3px;pointer-events:none;transition:border-color .2s}
+.bt:hover{transform:none;box-shadow:0 10px 26px rgba(47,47,47,.10)}.bt:hover::after{border-color:var(--gold2)}
+.bt .ic{border-radius:50%;width:68px;height:68px;background:transparent!important;color:var(--gold)!important;border:1px solid var(--gold2)}
+.bt .ic svg{stroke-width:1.3;width:34px;height:34px}
+.bt b{font-family:var(--serif);font-weight:400;font-size:25px;letter-spacing:.01em}
+.bt small{font-size:13px}
+#syncbtn{margin:24px auto 0;border-radius:999px;font-size:13px}
+.tomenu{border-radius:999px;text-transform:uppercase;letter-spacing:.1em;font-size:11.5px;font-weight:600}
+header h1,#inv .top h1{position:relative;padding-bottom:10px}
+header h1::after,#inv .top h1::after,#wk h1::after,#hist h1::after{content:'';display:block;width:56px;height:2px;background:var(--gold2);margin-top:10px}
+#home h2,.ih2{color:var(--gold);letter-spacing:.16em;font-family:Montserrat,sans-serif;font-weight:600}
+.tile{border-radius:6px;box-shadow:none}.tile:hover{transform:none;border-color:var(--gold2);box-shadow:0 8px 20px rgba(47,47,47,.08)}
+.tile .nm{font-family:var(--serif);font-weight:400;font-size:19px}
+.tile .bd{background:var(--gold2);color:#2F2F2F;border-radius:3px;text-transform:uppercase;letter-spacing:.06em;font-size:10.5px}
+.cat,.icard,#recap,#wk .card,#wk .wklist,#wk details.wktot,#hist details{border-radius:6px}
+.icard .ih,#wk .card>h2{font-family:var(--serif);font-weight:400;font-size:19px;background:light-dark(#F6EBD3,#34302B);border-bottom:1px solid var(--gold2)}
+nav a{border-radius:3px}
+#fbar,#ibar{border-top:2px solid var(--gold2)}
+.r.on,.itab tr.on{background:light-dark(#FDF3DC,#332E26)}
+.r input,.r select,.itab input,#isearch,.meta input{border-radius:3px}
+.r input:focus,.itab input:focus{border-color:var(--gold2);outline:none;box-shadow:0 0 0 2px rgba(198,158,33,.25)}
+#hist .tabs button[aria-selected=true]{background:var(--acc);color:var(--bg)}
+#wk summary .wd{font-family:var(--serif);font-weight:400;font-size:17px}
+.r,.r.x{grid-template-columns:minmax(0,1fr) 70px 100px 26px;gap:8px}.r input{width:70px}.r .dots{width:26px}
+#netbar.off{background:#2F2F2F;color:#F3D98A}#netbar.back{background:#E9DDBA;color:#2F2F2F}
+</style>
 <script>__JSPDF__</script>
 <script>__INVJS__</script>
 <script>
@@ -452,4 +495,5 @@ invd=json.dumps(json.load(open(os.path.join(sys.argv[1],'inventaire.json'),encod
 html=html.replace('__INVHTML__',open(os.path.join(sys.argv[1],'inv.html'),encoding='utf-8').read()).replace('__INVJS__',open(os.path.join(sys.argv[1],'inv.js'),encoding='utf-8').read().replace('__INVDATA__',invd))
 fbp=os.path.join(sys.argv[1],'firebase.txt');pidv=open(fbp).read().strip() if os.path.exists(fbp) else ''
 html=html.replace('__SYNCJS__',open(os.path.join(sys.argv[1],'sync.js'),encoding='utf-8').read().replace('__FBPID__',pidv))
+html=html.replace('__BRAND__','data:image/png;base64,'+base64.b64encode(open(os.path.join(sys.argv[1],'brand-logo.png'),'rb').read()).decode())
 open(sys.argv[2], 'w').write(html.replace('__DATA__', data).replace('__JSPDF__', jspdf))
