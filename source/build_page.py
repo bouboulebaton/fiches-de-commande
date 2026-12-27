@@ -34,7 +34,7 @@ nav a b{font-weight:500;color:var(--mute);margin-left:6px}
 #menu{padding:28px 0}
 #menu h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:600;letter-spacing:-.02em}
 #menu p{margin:0 0 26px;color:var(--mute)}
-.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
 .bt{display:flex;align-items:center;gap:18px;text-align:left;padding:26px 24px;min-height:140px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(60,40,20,.06),0 6px 20px rgba(60,40,20,.07);transition:transform .15s,box-shadow .15s}
 .bt:hover{transform:translateY(-3px);box-shadow:0 3px 6px rgba(60,40,20,.08),0 14px 30px rgba(60,40,20,.12)}
 .bt .ic{flex:none;width:76px;height:76px;border-radius:20px;display:grid;place-items:center;background:var(--tb);color:var(--tc)}
@@ -47,11 +47,13 @@ nav a b{font-weight:500;color:var(--mute);margin-left:6px}
 <div class="big">
 <button class="bt" id="gocmd" style="--tb:#F6E9D3;--tc:#5C3A0A"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v3H9z"/><path d="M7 4.5H5.5A1.5 1.5 0 0 0 4 6v14a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 20V6a1.5 1.5 0 0 0-1.5-1.5H17"/><path d="M8 11h8M8 15h8M8 19h5"/></svg></span><span><b>Commandes</b><small>Fiches de commande par fournisseur ou par domaine</small></span></button>
 <button class="bt" id="goinv" style="--tb:#E2EEFA;--tc:#0C447C"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/><path d="M7.5 5l9 4"/></svg></span><span><b>Inventaire</b><small>Stock en chambre froide, congélateur et économat</small></span></button>
+<button class="bt" id="gopre" style="--tb:#EDE3F5;--tc:#4B2A6E"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2.2 2.2 4.8-4.7"/></svg></span><span><b>Précommandes</b><small>Commandes à l'avance, même fiche que les commandes</small></span></button>
+<button class="bt" id="gorec" style="--tb:#E6F0D8;--tc:#27500A"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span><b>Récap de la semaine</b><small>Commandes et précommandes de la semaine, modifiables</small></span></button>
 </div></div>
 <div id="cmdwrap" hidden>
 <button class="tomenu" data-menu>‹ Menu</button>
-<header><h1>Fiches de commande</h1>
-<div class="meta"><label for="date">Commande du</label><input type="date" id="date"></div></header>
+<header><h1 id="cmdh1">Fiches de commande</h1>
+<div class="meta"><label for="date" id="datelbl">Commande du</label><input type="date" id="date"></div></header>
 <style>
 #home h2{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:26px 0 12px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
@@ -117,7 +119,7 @@ body{background:#fff}main{padding:0}header{padding:0 0 8px}
 .grid.focus .items{columns:auto}#recap{display:none}}
 </style>
 <div class="grid" id="grid"></div>
-<div id="fbar" hidden><div class="in"><span class="n" id="fn"></span><button id="fcopy">Copier</button><button class="main" id="fpdf">Exporter la feuille de commande</button></div></div>
+<div id="fbar" hidden><div class="in"><span class="n" id="fn"></span><button id="fcopy">Copier</button><button class="main" id="fpdf" data-lbl>Exporter la feuille de commande</button></div></div>
 <style>
 #recap{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px}
 #recap h2{margin:0 0 4px;font-size:22px;font-weight:600}
@@ -135,9 +137,42 @@ body{background:#fff}main{padding:0}header{padding:0 0 8px}
 </style>
 <section id="recap"><h2>Récapitulatif par fournisseur</h2><p id="count">Aucune quantité saisie pour l'instant.</p>
 <div class="rs" id="rs"></div>
-<div class="acts"><button class="main" id="pdf">Exporter la feuille de commande</button><button id="copy">Copier la commande</button><button id="clear">Tout vider</button>
+<div class="acts"><button class="main" id="pdf" data-lbl>Exporter la feuille de commande</button><button id="copy">Copier la commande</button><button id="clear">Tout vider</button>
 <span id="ask">Vider toutes les quantités ? <button id="yes">Oui, vider</button><button id="no">Annuler</button></span><span id="msg" aria-live="polite"></span></div>
 </section>
+</div>
+<div id="wk" hidden>
+<style>
+#wk .top{padding:20px 0 6px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+#wk h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:600;letter-spacing:-.02em}
+#wk .nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#wk .nav b{font-size:16px;font-weight:600;min-width:220px;text-align:center}
+#wk .note{color:var(--mute);font-size:14px;margin:4px 0 0}
+#wk .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:18px}
+#wk .card>h2{margin:0;padding:12px 16px;font-size:18px;font-weight:600;background:light-dark(#EFE6D8,#2E2A24);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#wk .card>h2 small{font-weight:400;font-size:13px;color:var(--mute)}
+#wk table{width:100%;border-collapse:collapse;font-size:15px}
+#wk th{text-align:left;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:8px 12px;border-bottom:1px solid var(--line)}
+#wk td{padding:5px 12px;border-top:1px solid var(--line);vertical-align:middle}
+#wk td.n,#wk th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;width:120px}
+#wk tr.sp td{background:light-dark(#FAF5EC,#26231F);font-size:13px;color:var(--mute);font-weight:600}
+#wk .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;margin-right:6px}
+#wk .tag.cmd{background:#F6E9D3;color:#5C3A0A}#wk .tag.pre{background:#EDE3F5;color:#4B2A6E}
+#wk input.q{width:80px;height:36px;font:inherit;font-size:16px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+#wk input.u{width:90px;height:36px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 6px}
+#wk .x{min-height:34px;width:34px;padding:0;border:0;background:transparent;color:var(--mute);font-size:18px}
+#wk .x:hover{color:#B3261E}
+#wk .del{min-height:34px;font-size:13px;padding:0 10px}
+#wk .empty{padding:18px 16px;color:var(--mute)}
+#wk .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+#wk .acts .main{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+#wkmsg{font-size:14px;color:var(--mute);align-self:center}
+@media (max-width:640px){#wk td,#wk th{padding:4px 6px}#wk td.n,#wk th.n{width:auto}#wk input.u{width:64px}#wk input.q{width:62px}}
+</style>
+<button class="tomenu" data-menu>‹ Menu</button>
+<div class="top"><div><h1>Récap de la semaine</h1><p class="note">Chaque commande ou précommande exportée en PDF est enregistrée ici. Tu peux corriger les quantités ou supprimer une ligne.</p></div>
+<div class="nav"><button id="wkprev" aria-label="Semaine précédente">‹</button><b id="wklbl"></b><button id="wknext" aria-label="Semaine suivante">›</button><button id="wknow">Cette semaine</button></div></div>
+<div id="wkbody"></div>
+<div class="acts"><button class="main" id="wkpdf">Éditer le récap (PDF)</button><span id="wkmsg" aria-live="polite"></span></div>
 </div>
 __INVHTML__
 </main>
@@ -147,7 +182,8 @@ __INVHTML__
 {
 const CATS=__DATA__;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY='fiches-commande-v1';
+const KINDK={cmd:'fiches-commande-v1',pre:'precommandes-v1'};let KIND='cmd';let KEY=KINDK.cmd;
+const RKEY='recap-v1';const KW={cmd:{h1:'Fiches de commande',lbl:'Commande du',btn:'Exporter la feuille de commande',pdf:'Feuille de commande',file:'Commande',txt:'Commande'},pre:{h1:'Précommandes',lbl:'Précommande du',btn:'Exporter la précommande',pdf:'Feuille de précommande',file:'Precommande',txt:'Précommande'}};
 const UNITS=['Kg','Botte','Unités','Sac','Seau','Zip','Barquette'];
 const MAP={kg:'Kg',botte:'Botte','pièce':'Unités',seau:'Seau',zip:'Zip',barquette:'Barquette'};
 const defU=u=>MAP[u]||u||'';
@@ -182,7 +218,7 @@ grid.addEventListener('input',e=>{const i=e.target;if(!i.matches('input')||i.clo
 dateEl.addEventListener('input',()=>{st.date=dateEl.value;save();snap()});
 const msg=t=>{const m=document.getElementById('msg');m.textContent=t;setTimeout(()=>{if(m.textContent===t)m.textContent=''},2500)};
 document.getElementById('copy').addEventListener('click',async()=>{const L=lines();if(!L.length){msg('Saisis au moins une quantité.');return}
-const txt='Commande du '+fmtDate(dateEl.value)+'\n\n'+L.map(x=>x.t+'\n'+x.it.map(([p,v,u])=>'- '+p+' : '+v+(u?' '+u:'')).join('\n')).join('\n\n');
+const txt=KW[KIND].txt+' du '+fmtDate(dateEl.value)+'\n\n'+L.map(x=>x.t+'\n'+x.it.map(([p,v,u])=>'- '+p+' : '+v+(u?' '+u:'')).join('\n')).join('\n\n');
 try{await navigator.clipboard.writeText(txt);msg('Commande copiée.')}catch(e){const t=document.createElement('textarea');t.value=txt;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();msg(ok?'Commande copiée.':'Copie impossible ici.')}});
 let dl=null;try{window.claude?.use?.('downloads')?.then(d=>{dl=d},()=>{})}catch(e){}
 document.getElementById('pdf').addEventListener('click',()=>{const L=lines();if(!L.length){msg('Saisis au moins une quantité.');return}
@@ -190,14 +226,14 @@ if(!window.jspdf){msg('Export PDF indisponible.');return}
 const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});const W=210,M=15;let y=M;
 const ink=[43,38,34],mute=[122,112,102],acc=[74,47,28],line=[217,207,194];
 const need=h=>{if(y+h>297-M){doc.addPage();y=M}};
-doc.setFont('helvetica','bold');doc.setFontSize(20);doc.setTextColor(...ink);doc.text('Feuille de commande',M,y+7);
-doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(...mute);doc.text('Commande du '+fmtDate(dateEl.value),W-M,y+7,{align:'right'});
+doc.setFont('helvetica','bold');doc.setFontSize(20);doc.setTextColor(...ink);doc.text(KW[KIND].pdf,M,y+7);
+doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(...mute);doc.text(KW[KIND].txt+' du '+fmtDate(dateEl.value),W-M,y+7,{align:'right'});
 y+=11;doc.setDrawColor(...acc);doc.setLineWidth(0.5);doc.line(M,y,W-M,y);y+=6;
 L.forEach(x=>{need(18);doc.setFillColor(246,233,211);doc.roundedRect(M,y,W-2*M,8,1.5,1.5,'F');doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(...acc);doc.text(x.t,M+3,y+5.6);
 doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(x.it.length+' produit'+(x.it.length>1?'s':''),W-M-3,y+5.6,{align:'right'});y+=10;
 doc.setFontSize(11);x.it.forEach(([p,v,u])=>{need(7.5);doc.setTextColor(...ink);doc.text(String(p),M+3,y+5);doc.setFont('helvetica','bold');doc.text(String(v),W-M-32,y+5,{align:'right'});doc.setFont('helvetica','normal');doc.setTextColor(...mute);doc.text(u?String(u):'',W-M-28,y+5);y+=7.5;doc.setDrawColor(...line);doc.setLineWidth(0.2);doc.line(M,y,W-M,y)});y+=6});
 const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(...mute);doc.text('Page '+i+' / '+n,W-M,297-8,{align:'right'})}
-const name='Commande-'+(dateEl.value||today())+'.pdf';
+const name=KW[KIND].file+'-'+(dateEl.value||today())+'.pdf';record(L);
 const reset=()=>{CATS.forEach(c=>c.sups.forEach(s=>{if(!inView(c,s))return;s.groups.forEach(g=>g[1].forEach(([p])=>{delete st.q[pid(c,s,p)]}));[0,1].forEach(n=>{const k=pid(c,s,'libre-'+n);const o=st.x[k];if(o){if(o.u)st.x[k]={n:'',q:'',u:o.u};else delete st.x[k]}})}));save();apply();snap()};
 if(window.Android&&window.Android.savePdf){window.Android.savePdf(doc.output('datauristring').split(',')[1],name);reset();msg('PDF enregistré, quantités remises à zéro.')}
 else if(dl){dl.save({filename:name,data:doc.output('blob')}).then(()=>{reset();msg('PDF téléchargé, quantités remises à zéro.')},()=>msg('Téléchargement annulé.'))}
@@ -229,12 +265,63 @@ document.getElementById('clear').addEventListener('click',()=>ask.classList.add(
 document.getElementById('no').addEventListener('click',()=>ask.classList.remove('show'));
 document.getElementById('yes').addEventListener('click',()=>{st.q={};st.x={};save();apply();ask.classList.remove('show');msg('Quantités vidées.');snap()});
 if(!st.u)st.u={};if(!st.x)st.x={};
-const MODE=m=>{document.getElementById('menu').hidden=m!==null;document.getElementById('cmdwrap').hidden=m!=='cmd';document.getElementById('inv').hidden=m!=='inv';if(m==='cmd')show(view);scrollTo(0,0);window.__mode=m};
-document.getElementById('gocmd').addEventListener('click',()=>{view=null;MODE('cmd')});
+const loadSt=()=>{let o={};try{o=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}st=Object.assign({q:{},u:{},x:{},date:''},o);if(!st.q)st.q={};if(!st.u)st.u={};if(!st.x)st.x={}};
+const setKind=k=>{KIND=k;KEY=KINDK[k];loadSt();const w=KW[k];document.getElementById('cmdh1').textContent=w.h1;document.getElementById('datelbl').textContent=w.lbl;document.querySelectorAll('[data-lbl]').forEach(b=>b.textContent=w.btn);document.getElementById('cmdwrap').dataset.kind=k;apply()};
+const rd=()=>{let o={};try{o=JSON.parse(localStorage.getItem(RKEY)||'{}')||{}}catch(e){}if(!o.o||typeof o.o!=='object')o.o={};return o};
+const wr=o=>{try{localStorage.setItem(RKEY,JSON.stringify(o))}catch(e){}};
+const record=L=>{const o=rd();const id=KIND+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);o.o[id]={k:KIND,d:dateEl.value||today(),at:Date.now(),L:L.map(x=>({t:x.t,it:x.it.map(a=>[String(a[0]),String(a[1]),String(a[2]||'')])}))};wr(o)};
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+let wk=monday(new Date());
+const JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const wkLabel=()=>{const e=new Date(wk);e.setDate(e.getDate()+6);return 'Semaine du '+wk.getDate()+(wk.getMonth()!==e.getMonth()?' '+MOIS[wk.getMonth()]:'')+(wk.getFullYear()!==e.getFullYear()?' '+wk.getFullYear():'')+' au '+e.getDate()+' '+MOIS[e.getMonth()]+' '+e.getFullYear()};
+const wkEntries=()=>{const a=ymd(wk),e=new Date(wk);e.setDate(e.getDate()+6);const b=ymd(e);const o=rd();return Object.entries(o.o).filter(([id,x])=>x&&x.d>=a&&x.d<=b).sort((p,q)=>p[1].d<q[1].d?-1:p[1].d>q[1].d?1:p[1].at-q[1].at)};
+const numv=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:0};
+const fmtN=n=>String(Math.round(n*1000)/1000).replace('.',',');
+const aggregate=E=>{const sup={};E.forEach(([id,x])=>x.L.forEach(g=>{const s=sup[g.t]||(sup[g.t]={});g.it.forEach(([p,v,u])=>{const k=p+'|'+u;const r=s[k]||(s[k]={p,u,cmd:0,pre:0});r[x.k==='pre'?'pre':'cmd']+=numv(v)})}));return sup};
+const dayLbl=d=>{const x=pd(d);return JOURS[x.getDay()].replace(/^./,c=>c.toUpperCase())+' '+x.getDate()+' '+MOIS[x.getMonth()]};
+const renderWk=()=>{document.getElementById('wklbl').textContent=wkLabel();const E=wkEntries();const body=document.getElementById('wkbody');
+if(!E.length){body.innerHTML='<div class="card"><div class="empty">Aucune commande ni précommande enregistrée cette semaine.</div></div>';return}
+const A=aggregate(E);let h='<div class="card"><h2>Total de la semaine <small>'+E.filter(e=>e[1].k!=='pre').length+' commande(s) · '+E.filter(e=>e[1].k==='pre').length+' précommande(s)</small></h2><table><thead><tr><th>Produit</th><th class="n">Commandé</th><th class="n">Précommandé</th></tr></thead><tbody>';
+Object.keys(A).forEach(t=>{h+='<tr class="sp"><td colspan="3">'+esc(t)+'</td></tr>';Object.values(A[t]).sort((a,b)=>a.p.localeCompare(b.p,'fr')).forEach(r=>{h+='<tr><td>'+esc(r.p)+'</td><td class="n">'+(r.cmd?fmtN(r.cmd)+' '+esc(r.u):'')+'</td><td class="n">'+(r.pre?fmtN(r.pre)+' '+esc(r.u):'')+'</td></tr>'})});h+='</tbody></table></div>';
+E.forEach(([id,x])=>{h+='<div class="card" data-id="'+id+'"><h2><span><span class="tag '+(x.k==='pre'?'pre':'cmd')+'">'+(x.k==='pre'?'Précommande':'Commande')+'</span>'+dayLbl(x.d)+'</span><button class="del" data-del="'+id+'">Supprimer</button></h2><table><thead><tr><th>Produit</th><th class="n">Quantité</th><th>Unité</th><th></th></tr></thead><tbody>';
+x.L.forEach((g,gi)=>{h+='<tr class="sp"><td colspan="4">'+esc(g.t)+'</td></tr>';g.it.forEach((a,ii)=>{h+='<tr><td>'+esc(a[0])+'</td><td class="n"><input class="q" inputmode="decimal" value="'+esc(a[1])+'" data-e="'+id+'|'+gi+'|'+ii+'|1" aria-label="Quantité '+esc(a[0])+'"></td><td><input class="u" value="'+esc(a[2])+'" data-e="'+id+'|'+gi+'|'+ii+'|2" aria-label="Unité '+esc(a[0])+'"></td><td><button class="x" data-rm="'+id+'|'+gi+'|'+ii+'" aria-label="Retirer '+esc(a[0])+'">×</button></td></tr>'})})
+h+='</tbody></table></div>'});body.innerHTML=h};
+const wkb=document.getElementById('wkbody');
+wkb.addEventListener('change',e=>{const i=e.target;if(!i.dataset.e)return;const [id,gi,ii,f]=i.dataset.e.split('|');const o=rd();const x=o.o[id];if(!x)return;x.L[+gi].it[+ii][+f]=i.value.trim();wr(o);renderWk()});
+wkb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=rd();
+if(b.dataset.rm){const [id,gi,ii]=b.dataset.rm.split('|');const x=o.o[id];if(!x)return;x.L[+gi].it.splice(+ii,1);if(!x.L[+gi].it.length)x.L.splice(+gi,1);if(!x.L.length)delete o.o[id];wr(o);renderWk()}
+else if(b.dataset.del){if(b.dataset.c){delete o.o[b.dataset.del];wr(o);renderWk()}else{b.dataset.c=1;b.textContent='Confirmer la suppression';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='Supprimer'}},4000)}}});
+document.getElementById('wkprev').addEventListener('click',()=>{wk.setDate(wk.getDate()-7);renderWk()});
+document.getElementById('wknext').addEventListener('click',()=>{wk.setDate(wk.getDate()+7);renderWk()});
+document.getElementById('wknow').addEventListener('click',()=>{wk=monday(new Date());renderWk()});
+const wkmsg=t=>{const m=document.getElementById('wkmsg');m.textContent=t;setTimeout(()=>{if(m.textContent===t)m.textContent=''},2500)};
+document.getElementById('wkpdf').addEventListener('click',()=>{const E=wkEntries();if(!E.length){wkmsg('Rien à éditer pour cette semaine.');return}if(!window.jspdf){wkmsg('Export PDF indisponible.');return}
+const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});const W=210,M=15;let y=M;const ink=[43,38,34],mute=[122,112,102],acc=[74,47,28],line=[217,207,194];
+const need=h=>{if(y+h>297-M-6){doc.addPage();y=M}};
+doc.setFont('helvetica','bold');doc.setFontSize(20);doc.setTextColor(...ink);doc.text('Récap de la semaine',M,y+7);doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(...mute);doc.text(wkLabel(),W-M,y+7,{align:'right'});
+y+=11;doc.setDrawColor(...acc);doc.setLineWidth(0.5);doc.line(M,y,W-M,y);y+=7;
+doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(...acc);doc.text('Total de la semaine',M,y);y+=4;
+const A=aggregate(E);const cx1=W-M-40,cx2=W-M-2;
+const hdr=()=>{doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...mute);doc.text('PRODUIT',M+2,y+4);doc.text('COMMANDÉ',cx1,y+4,{align:'right'});doc.text('PRÉCOMMANDÉ',cx2,y+4,{align:'right'});y+=6};
+Object.keys(A).forEach(t=>{need(22);doc.setFillColor(239,230,216);doc.roundedRect(M,y,W-2*M,7,1.5,1.5,'F');doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...acc);doc.text(t,M+3,y+5);y+=9;hdr();
+doc.setFontSize(10);Object.values(A[t]).sort((a,b)=>a.p.localeCompare(b.p,'fr')).forEach(r=>{need(7);doc.setFont('helvetica','normal');doc.setTextColor(...ink);doc.text(doc.splitTextToSize(r.p,cx1-M-40)[0],M+2,y+4.5);doc.setFont('helvetica','bold');doc.text(r.cmd?fmtN(r.cmd)+' '+r.u:'',cx1,y+4.5,{align:'right'});doc.text(r.pre?fmtN(r.pre)+' '+r.u:'',cx2,y+4.5,{align:'right'});y+=6.5;doc.setDrawColor(...line);doc.setLineWidth(0.2);doc.line(M,y,W-M,y)});y+=5});
+need(16);y+=3;doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(...acc);doc.text('Détail',M,y);y+=6;
+E.forEach(([id,x])=>{need(20);doc.setFillColor(...(x.k==='pre'?[237,227,245]:[246,233,211]));doc.roundedRect(M,y,W-2*M,8,1.5,1.5,'F');doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...acc);doc.text((x.k==='pre'?'Précommande':'Commande')+' · '+dayLbl(x.d),M+3,y+5.6);y+=10;
+x.L.forEach(g=>{need(14);doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(...mute);doc.text(g.t,M+2,y+4);y+=6;doc.setFontSize(10);g.it.forEach(([p,v,u])=>{need(6.5);doc.setFont('helvetica','normal');doc.setTextColor(...ink);doc.text(doc.splitTextToSize(p,cx1-M-30)[0],M+4,y+4.2);doc.setFont('helvetica','bold');doc.text(v+(u?' '+u:''),cx2,y+4.2,{align:'right'});y+=6});y+=2});y+=4});
+const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...mute);doc.text('Page '+i+' / '+n,W-M,297-8,{align:'right'})}
+const name='Recap-semaine-'+ymd(wk)+'.pdf';
+if(window.Android&&window.Android.savePdf){window.Android.savePdf(doc.output('datauristring').split(',')[1],name);wkmsg('PDF enregistré dans Téléchargements.')}
+else if(dl){dl.save({filename:name,data:doc.output('blob')}).then(()=>wkmsg('PDF téléchargé.'),()=>wkmsg('Téléchargement annulé.'))}
+else{doc.save(name);wkmsg('PDF téléchargé.')}});
+const MODE=m=>{document.getElementById('menu').hidden=m!==null;document.getElementById('cmdwrap').hidden=m!=='cmd';document.getElementById('inv').hidden=m!=='inv';document.getElementById('wk').hidden=m!=='rec';if(m==='cmd')show(view);if(m==='rec')renderWk();scrollTo(0,0);window.__mode=m};
+document.getElementById('gocmd').addEventListener('click',()=>{view=null;setKind('cmd');MODE('cmd')});
+document.getElementById('gopre').addEventListener('click',()=>{view=null;setKind('pre');MODE('cmd')});
+document.getElementById('gorec').addEventListener('click',()=>{wk=monday(new Date());MODE('rec')});
 document.getElementById('goinv').addEventListener('click',()=>MODE('inv'));
 document.addEventListener('click',e=>{if(e.target.closest('[data-menu]'))MODE(null)});
 const start=d=>{if(d&&d.q)st=Object.assign({q:{},u:{},x:{},date:''},d);if(!st.u)st.u={};if(!st.x)st.x={};apply();show(view);MODE(null)};
-window.__reload=window.__reload||{};window.__reload[KEY]=()=>{try{st=Object.assign({q:{},u:{},x:{},date:''},JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}if(!st.u)st.u={};if(!st.x)st.x={};if(!st.q)st.q={};apply();if(window.__mode==='cmd')show(view)};
+window.__reload=window.__reload||{};const rl=k=>()=>{if(k!==KEY)return;loadSt();apply();if(window.__mode==='cmd')show(view)};window.__reload[KINDK.cmd]=rl(KINDK.cmd);window.__reload[KINDK.pre]=rl(KINDK.pre);window.__reload[RKEY]=()=>{if(window.__mode==='rec'&&!document.activeElement?.closest?.('#wk'))renderWk()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script>
