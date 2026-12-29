@@ -61,15 +61,15 @@
 #ireset{margin:22px 0 0 8px;border:0;background:transparent;color:var(--mute);text-decoration:underline;font-size:14px}
 .xwrap{position:relative}#ixmenu{position:absolute;right:0;bottom:calc(100% + 8px);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:6px;min-width:250px;z-index:20}#ixmenu[hidden]{display:none}#ixmenu button{border:0;background:transparent;text-align:left;min-height:42px;padding:0 12px;border-radius:8px;font-size:15px}#ixmenu button:hover{background:var(--bg)}
 #inv .iscroll{overflow-x:auto}
-#inv .itab{min-width:760px}
-#inv .itab .cs{width:150px}#inv .itab .cd{width:160px}#inv .itab .pu{width:140px}
+#inv .itab{min-width:1020px}#inv .itab .cc{width:150px}#inv .itab td.cc input{text-align:left;padding:0 8px;font-size:14px}
+#inv .itab .cs{width:120px}#inv .itab .cd{width:150px}#inv .itab .pu{width:140px}
 #inv .itab td.cs input,#inv .itab td.cn input{text-align:left;padding:0 8px}
 #inv .itab td.cd select{width:100%;height:38px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 4px}
 #inv .itab td.cs input{font-size:14px}
 #inv .itab td.pu{white-space:nowrap}#inv .itab td.pu input{width:76px;text-align:right}#inv .itab td.pu small{margin-left:4px}
 #inv .itab input:not(:focus){border-color:transparent;background:transparent}#inv .itab td.q input:not(:focus),#inv .itab tr.x input:not(:focus){border-color:var(--line);background:var(--bg)}
 #inv .itab td.cd select:not(:focus){border-color:transparent;background:transparent}
-#inv .itab tr:hover td.cs input,#inv .itab tr:hover td.cn input,#inv .itab tr:hover td.pu input,#inv .itab tr:hover td.cd select{border-color:var(--line)}
+#inv .itab tr:hover td.cc input,#inv .itab tr:hover td.cs input,#inv .itab tr:hover td.cn input,#inv .itab tr:hover td.pu input,#inv .itab tr:hover td.cd select{border-color:var(--line)}
 #inv .fx{font-size:14px;color:var(--mute);padding-left:8px}
 @media print{#inv .act{display:none!important}#ibar,#inv .tools,.tomenu{display:none!important}#inv tr:not(.on):not(.sec),#inv .icard:not(:has(tr.on)){display:none!important}}
 </style>
@@ -87,7 +87,7 @@
 <div class="two"><label>Fournisseur<input name="s" list="isups" autocomplete="off"></label><label>Domaine<select name="sec"></select></label></div>
 <label class="ed">Nom du produit<input name="n" autocomplete="off"></label>
 <div class="two ed"><label>Référence<input name="ref" autocomplete="off"></label><label>Unité<input name="u" list="iunits" autocomplete="off"></label></div>
-<label class="ed">Prix unitaire (€)<input name="pu" inputmode="decimal" autocomplete="off"></label>
+<label class="ed">Conditionnement<input name="c" autocomplete="off" placeholder="ex. Colis 6x750 ml"></label><label class="ed">Prix unitaire (€)<input name="pu" inputmode="decimal" autocomplete="off"></label>
 <div class="err"></div><div class="acts"><button type="button" id="icancel">Annuler</button><button type="submit" class="main" style="background:var(--acc);color:var(--bg);border-color:var(--acc)">Enregistrer</button></div>
 <datalist id="isups"></datalist><datalist id="iunits"></datalist></div></form>
 <div id="ibar"><div class="in"><span class="n" id="itot"></span><span id="iask">Vider l'inventaire ? <button id="iyes">Oui</button><button id="ino">Non</button></span><button id="iclear">Vider</button><span class="xwrap"><button class="main" id="ipdf" aria-haspopup="menu">Exporter l'inventaire ▾</button><span id="ixmenu" role="menu" hidden><button data-x="pdf" role="menuitem">PDF</button><button data-x="xlsx" role="menuitem">Excel / Google Sheets (.xlsx)</button></span></span></div></div>
