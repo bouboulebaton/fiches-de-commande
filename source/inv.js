@@ -14,7 +14,7 @@ let view=null;let q='';
 const EKEY='inventaire-edits-v1';
 let ed={del:{},mod:{},add:[]};try{Object.assign(ed,JSON.parse(localStorage.getItem(EKEY)||'{}'))}catch(e){}
 const saveEd=()=>{try{localStorage.setItem(EKEY,JSON.stringify(ed))}catch(e){}};
-const DORDER=['Frais','Viandes','Poissons','Fruits et légumes','Surgelé','Ambiant'];const di=d=>{const i=DORDER.indexOf(d);return i<0?99:i};
+const DORDER=['Frais','Viandes','Poissons','Fruits et légumes','Surgelé','Ambiant','Produits ménagers'];const di=d=>{const i=DORDER.indexOf(d);return i<0?99:i};
 let INV=[],DOMS=[];
 const rebuild=()=>{const all=[];
 BASE.forEach(o=>o.g.forEach(([sec,it])=>it.forEach(p=>{const k=id(o.s,p.ref);if(ed.del[k])return;all.push(Object.assign({s:o.s,sec,ref:p.ref,n:p.n,pu:p.pu,u:p.u,k},ed.mod[k]||{}))})));
@@ -26,17 +26,19 @@ DOMS=[];INV.forEach(o=>o.g.forEach(([sec])=>{if(!DOMS.includes(sec))DOMS.push(se
 rebuild();
 const byK=k=>{for(const o of INV)for(const g of o.g)for(const p of g[1])if(p.k===k)return p;return null};
 const root=document.getElementById('ilist');
-const DCOL={'Frais':['#F6E9D3','#5C3A0A'],'Viandes':['#F5E2DC','#6E2A1A'],'Poissons':['#E2EEFA','#0C447C'],'Fruits et légumes':['#E6F0D8','#27500A'],'Surgelé':['#E4F1F6','#14506A'],'Ambiant':['#E6D8C8','#4A2F1C']};
-const DICON={'Frais':'<path d="M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3z"/><path d="M7 12h10"/>','Viandes':'<path d="M15 4a5 5 0 0 1 5 5c0 4-6 6-9 9l-3 1-2-2 1-3c3-3 5-9 8-10z"/><path d="M6 18l-3 3"/>','Poissons':'<path d="M2 12c3-5 9-6 14-3l5-3v12l-5-3c-5 3-11 2-14-3z"/>','Fruits et légumes':'<path d="M5 19l9-9a3 3 0 0 1 4 4l-9 9-4-4z"/><path d="M16 8l3-3M15 5l1 3M19 9l-3-1"/>','Surgelé':'<path d="M12 2v20M4 7l16 10M20 7L4 17"/><path d="M9 3l3 2 3-2M9 21l3-2 3 2"/>','Ambiant':'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>'};
+const DCOL={'Produits ménagers':['#E3F1EE','#1F5A50'],'Frais':['#F6E9D3','#5C3A0A'],'Viandes':['#F5E2DC','#6E2A1A'],'Poissons':['#E2EEFA','#0C447C'],'Fruits et légumes':['#E6F0D8','#27500A'],'Surgelé':['#E4F1F6','#14506A'],'Ambiant':['#E6D8C8','#4A2F1C']};
+const DICON={'Produits ménagers':'<path d="M9 3h6v3H9z"/><path d="M10 6l-2 4v10a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V10l-2-4"/><path d="M8 13h8"/><path d="M17 4l3-1M17 6.5h3"/>','Frais':'<path d="M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3z"/><path d="M7 12h10"/>','Viandes':'<path d="M15 4a5 5 0 0 1 5 5c0 4-6 6-9 9l-3 1-2-2 1-3c3-3 5-9 8-10z"/><path d="M6 18l-3 3"/>','Poissons':'<path d="M2 12c3-5 9-6 14-3l5-3v12l-5-3c-5 3-11 2-14-3z"/>','Fruits et légumes':'<path d="M5 19l9-9a3 3 0 0 1 4 4l-9 9-4-4z"/><path d="M16 8l3-3M15 5l1 3M19 9l-3-1"/>','Surgelé':'<path d="M12 2v20M4 7l16 10M20 7L4 17"/><path d="M9 3l3 2 3-2M9 21l3-2 3 2"/>','Ambiant':'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>'};
 const ROWS=()=>{const out=[];INV.forEach(o=>{o.g.forEach(([sec,it])=>it.forEach(p=>out.push({s:o.s,sec,ref:p.ref,n:p.n,pu:p.pu,u:p.u,k:p.k})));[0,1].forEach(i=>{const k=id(o.s,'libre-'+i);const x=st.x[k]||{};out.push({s:o.s,sec:'Autres',ref:x.ref||'',n:x.n||'',pu:num(x.pu),u:'',k,free:true})})});return out};
 const qty=r=>r.free?num((st.x[r.k]||{}).q):num(st.q[r.k]);
 const counted=(f)=>ROWS().filter(r=>f(r)&&qty(r)>0&&(!r.free||r.n)).length;
 const homeTiles=()=>{const T=window.__T;if(!T)return;const d=T.isDark();
 document.getElementById('isup').innerHTML=INV.map((o,i)=>{const n=o.g.reduce((a,g)=>a+g[1].length,0);const L=T.LOGOS[o.s];const ic=L?`<img src="${L}" alt=""${T.FILL[o.s]?` class="fill" data-bg="${T.FILL[o.s]}"`:''}>`:esc(T.mono(o.s));return T.tile(`data-isup="${i}"${L?' data-logo':''}`,ic,o.s,o.g.map(g=>g[0]).join(' · '),n,counted(r=>r.s===o.s),d?'#2E2A24':'#EFE6D8',d?'#E2C9AE':'#4A2F1C').replace(/(\d+) à commander/,(m,n)=>n+' compté'+(n>1?'s':''))}).join('');
 document.getElementById('idom').innerHTML=DOMS.map((dm,i)=>{const n=INV.reduce((a,o)=>a+o.g.filter(g=>g[0]===dm).reduce((b,g)=>b+g[1].length,0),0);const [bg,ink]=DCOL[dm]||DCOL.Ambiant;return T.tile(`data-idom="${i}"`,`<svg viewBox="0 0 24 24" aria-hidden="true">${DICON[dm]||DICON.Ambiant}</svg>`,dm,INV.filter(o=>o.g.some(g=>g[0]===dm)).map(o=>o.s).join(' · '),n,counted(r=>r.sec===dm),bg,ink).replace(/(\d+) à commander/,(m,n)=>n+' compté'+(n>1?'s':''))}).join('');T.fixFill()};
-const rowHtml=(s,p)=>{const k=p.k;return `<tr data-k="${k}" data-t="${esc((p.ref+' '+p.n).toLowerCase())}"><td class="ref">${esc(p.ref)}</td><td>${esc(p.n)}</td><td class="pu">${pu(p.pu)} €<small> / ${esc(p.u)}</small></td><td class="q"><input type="text" inputmode="decimal" aria-label="Quantité ${esc(p.n)}" data-k="${k}"></td><td class="val"></td><td class="act"><button class="dots" data-m="${k}" aria-label="Options ${esc(p.n)}">⋮</button></td></tr>`};
-const freeHtml=s=>`<tr class="sec"><td colspan="6">Autres produits</td></tr>`+[0,1].map(i=>{const k=id(s,'libre-'+i);return `<tr class="x" data-k="${k}" data-t=""><td class="ref"><input data-f="ref" data-x="${k}" placeholder="Réf." aria-label="Référence"></td><td><input data-f="n" data-x="${k}" placeholder="Autre produit" aria-label="Produit"></td><td class="pu"><input data-f="pu" data-x="${k}" inputmode="decimal" placeholder="Prix" aria-label="Prix unitaire"></td><td class="q"><input data-f="q" data-x="${k}" inputmode="decimal" aria-label="Quantité"></td><td class="val"></td><td class="act"></td></tr>`}).join('');
-const card=(title,n,body)=>`<section class="icard"><div class="ih">${esc(title)}<span>${n} produits</span></div><table class="itab"><thead><tr><th class="ref">Réf.</th><th>Produit</th><th class="pu">Prix unitaire</th><th class="q">Quantité</th><th class="val">Valeur</th><th class="act"></th></tr></thead><tbody>${body}</tbody><tfoot><tr><td colspan="4">Total ${esc(title)}</td><td class="val ctot"></td><td class="act"></td></tr></tfoot></table></section>`;
+const puV=n=>n?(Math.round(n*100)===n*100?n.toFixed(2):String(Math.round(n*1000)/1000)).replace('.',','):'';
+const secOpts=sel=>DORDER.map(d=>`<option${d===sel?' selected':''}>${esc(d)}</option>`).join('');
+const rowHtml=(s,p)=>{const k=p.k;return `<tr data-k="${k}" data-t="${esc((p.ref+' '+p.n+' '+p.s).toLowerCase())}"><td class="cs"><input data-e="s" value="${esc(p.s)}" list="isupl" aria-label="Fournisseur ${esc(p.n)}"></td><td class="cd"><select data-e="sec" aria-label="Domaine ${esc(p.n)}">${secOpts(p.sec)}</select></td><td class="cn"><input data-e="n" value="${esc(p.n)}" aria-label="Produit"></td><td class="pu"><input data-e="pu" inputmode="decimal" value="${puV(p.pu)}" placeholder="—" aria-label="Prix ${esc(p.n)}"><small>€${p.u?' / '+esc(p.u):''}</small></td><td class="q"><input type="text" inputmode="decimal" aria-label="Quantité ${esc(p.n)}" data-k="${k}"></td><td class="act"><button class="dots" data-m="${k}" aria-label="Options ${esc(p.n)}">⋮</button></td></tr>`};
+const freeHtml=s=>`<tr class="sec"><td colspan="6">Autres produits</td></tr>`+[0,1].map(i=>{const k=id(s,'libre-'+i);return `<tr class="x" data-k="${k}" data-t=""><td class="cs"><span class="fx">${esc(s)}</span></td><td class="cd"></td><td class="cn"><input data-f="n" data-x="${k}" placeholder="Autre produit" aria-label="Produit"></td><td class="pu"><input data-f="pu" data-x="${k}" inputmode="decimal" placeholder="Prix" aria-label="Prix unitaire"><small>€</small></td><td class="q"><input data-f="q" data-x="${k}" inputmode="decimal" aria-label="Quantité"></td><td class="act"></td></tr>`}).join('');
+const card=(title,n,body)=>`<section class="icard"><div class="ih">${esc(title)}<span>${n} produits</span></div><div class="iscroll"><table class="itab"><thead><tr><th class="cs">Fournisseur</th><th class="cd">Domaine</th><th class="cn">Produit</th><th class="pu">Prix</th><th class="q">Quantité</th><th class="act"></th></tr></thead><tbody>${body}</tbody><tfoot><tr><td colspan="4">Valeur comptée · ${esc(title)}</td><td class="ctot"></td><td class="act"></td></tr></tfoot></table></div></section>`;
 let render=()=>{const home=!view;document.getElementById('ihome').hidden=!home;document.getElementById('iview').hidden=home;
 if(home){root.innerHTML='';homeTiles();fill();return}
 let html='';
@@ -45,17 +47,22 @@ const parts=INV.map(o=>{const g=o.g.find(g=>g[0]===dm);return g?[o.s,g[1]]:null}
 html=card(dm,parts.reduce((a,p)=>a+p[1].length,0),parts.map(([s,it])=>`<tr class="sec"><td colspan="6">${esc(s)}</td></tr>`+it.map(p=>rowHtml(s,p)).join('')).join(''))}
 else{const L=INV.filter(o=>view.t==='all'||o.s===view.v);document.getElementById('ivt').textContent=view.t==='all'?'Tous les produits':view.v;
 html=L.map(o=>card(o.s,o.g.reduce((a,g)=>a+g[1].length,0),o.g.map(([sec,it])=>`<tr class="sec"><td colspan="6">${esc(sec)}</td></tr>`+it.map(p=>rowHtml(o.s,p)).join('')).join('')+freeHtml(o.s))).join('')}
-root.innerHTML=html;fill();search()};
+root.innerHTML=html+`<datalist id="isupl">${INV.map(o=>`<option value="${esc(o.s)}">`).join('')}</datalist>`;fill();search()};
 const fill=()=>{document.getElementById('idate').value=st.date||new Date().toISOString().slice(0,10);
 root.querySelectorAll('.q input[data-k]').forEach(i=>{i.value=st.q[i.dataset.k]??''});
 root.querySelectorAll('input[data-x]').forEach(i=>{i.value=(st.x[i.dataset.x]||{})[i.dataset.f]??''});calc()};
 const calc=()=>{const R=ROWS();let tot=0,n=0;const by={};
 R.forEach(r=>{const qv=qty(r);const v=qv*r.pu;const tr=root.querySelector(`tr[data-k="${r.k}"]`);const on=qv>0&&(!r.free||r.n);if(on){tot+=v;n++;by[r.s]=(by[r.s]||0)+v}
-if(tr){tr.classList.toggle('on',on);tr.dataset.v=on?v:0;tr.querySelector('.val').textContent=on&&r.pu?eur(v):''}});
+if(tr){tr.classList.toggle('on',on);tr.dataset.v=on?v:0}});
 root.querySelectorAll('.icard').forEach(c=>{let t=0;c.querySelectorAll('tbody tr.on').forEach(tr=>{t+=num(tr.dataset.v)});c.querySelector('.ctot').textContent=eur(t)});
 document.getElementById('itot').innerHTML=`<b>${eur(tot)}</b> · ${n} produit${n>1?'s':''} compté${n>1?'s':''}`};
 const search=()=>{const t=q.trim().toLowerCase();root.querySelectorAll('tbody tr:not(.sec)').forEach(tr=>{tr.hidden=!!t&&!tr.classList.contains('x')&&!tr.dataset.t.includes(t)})};
 root.addEventListener('input',e=>{const i=e.target;if(i.dataset.k){if(i.value==='')delete st.q[i.dataset.k];else st.q[i.dataset.k]=i.value}else if(i.dataset.x){const o=st.x[i.dataset.x]||{};o[i.dataset.f]=i.value;if(!o.ref&&!o.n&&!o.pu&&!o.q)delete st.x[i.dataset.x];else st.x[i.dataset.x]=o}save();calc()});
+root.addEventListener('change',e=>{const i=e.target;const f=i.dataset.e;if(!f)return;const tr=i.closest('tr');const k=tr.dataset.k;const p=byK(k);if(!p)return;
+const v={s:p.s,sec:p.sec,ref:p.ref,n:p.n,pu:p.pu,u:p.u};let val=i.value.trim();
+if(f==='pu')v.pu=num(val);else{if(!val){i.value=p[f];return}v[f]=val}
+const a=ed.add.find(x=>x.k===k);if(a)Object.assign(a,v);else ed.mod[k]=v;saveEd();
+if(f==='s'||f==='sec')afterEdit();else{rebuild();tr.dataset.t=(v.ref+' '+v.n+' '+v.s).toLowerCase();if(f==='pu')i.value=puV(v.pu);calc()}});
 document.getElementById('ihome').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='iall')view={t:'all'};else if(b.dataset.isup)view={t:'sup',v:INV[+b.dataset.isup].s};else if(b.dataset.idom)view={t:'dom',v:DOMS[+b.dataset.idom]};else return;q='';document.getElementById('isearch').value='';render();scrollTo(0,0)});
 document.getElementById('iback').addEventListener('click',()=>{view=null;render();scrollTo(0,0)});
 document.getElementById('goinv').addEventListener('click',()=>{view=null;render()});
@@ -70,23 +77,26 @@ const fmtD=s=>{if(!s)return '';const [y,m,d]=s.split('-');return d+'/'+m+'/'+y};
 const recordInv=()=>{const R=ROWS().filter(r=>qty(r)>0&&(!r.free||r.n));if(!R.length)return;const d=document.getElementById('idate').value||new Date().toISOString().slice(0,10);
 let o={};try{o=JSON.parse(localStorage.getItem('inv-hist-v1')||'{}')||{}}catch(e){}if(!o.o||typeof o.o!=='object')o.o={};
 const L=R.map(r=>({s:r.s,sec:r.free?'':r.sec,ref:r.ref||'',n:r.n,u:r.u||'',pu:+r.pu||0,q:qty(r)}));o.o['inv-'+d]={d,at:Date.now(),L,tot:L.reduce((a,r)=>a+r.pu*r.q,0)};try{localStorage.setItem('inv-hist-v1',JSON.stringify(o))}catch(e){}};
-const doPdf=()=>{if(!window.jspdf)return;
-const inV=r=>!view||view.t==='all'||(view.t==='sup'?r.s===view.v:r.sec===view.v);const R=ROWS().filter(r=>inV(r)&&qty(r)>0&&(!r.free||r.n));if(!R.length){document.getElementById('itot').innerHTML='Saisis au moins une quantité.';setTimeout(calc,2000);return}recordInv();
-const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});const W=210,M=14;let y=M;
-const ink=[43,38,34],mute=[122,112,102],acc=[74,47,28],line=[217,207,194];
+const inVw=r=>!view||view.t==='all'||(view.t==='sup'?r.s===view.v:r.sec===view.v);
+const expRows=()=>ROWS().filter(r=>inVw(r)&&(!r.free||r.n));
+const doPdf=()=>{if(!window.jspdf)return;const R=expRows();if(!R.length)return;recordInv();
+const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});const W=210,M=12;let y=M;
+const ink=[43,38,34],mute=[122,112,102],acc=[47,47,47],gold=[198,158,33],line=[220,210,190];
+const X={s:M+2,d:M+38,n:M+72,pu:W-M-44,q:W-M-22};
+const head=()=>{doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...mute);doc.text('FOURNISSEUR',X.s,y+4);doc.text('DOMAINE',X.d,y+4);doc.text('PRODUIT',X.n,y+4);doc.text('PRIX',X.pu+18,y+4,{align:'right'});doc.text('QUANTITÉ',X.q+9,y+4,{align:'center'});y+=6;doc.setDrawColor(...gold);doc.setLineWidth(0.3);doc.line(M,y,W-M,y)};
 const need=h=>{if(y+h>297-M-6){doc.addPage();y=M;head()}};
-const X={ref:M+2,n:M+24,pu:W-M-62,q:W-M-34,v:W-M-2};
-const head=()=>{doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...mute);doc.text('RÉF.',X.ref,y+4);doc.text('PRODUIT',X.n,y+4);doc.text('PRIX UNIT.',X.pu,y+4,{align:'right'});doc.text('QTÉ',X.q,y+4,{align:'right'});doc.text('VALEUR',X.v,y+4,{align:'right'});y+=6};
 doc.setFont('helvetica','bold');doc.setFontSize(20);doc.setTextColor(...ink);doc.text('Inventaire',M,y+7);
 doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(...mute);doc.text('Inventaire du '+fmtD(document.getElementById('idate').value),W-M,y+7,{align:'right'});
-y+=11;doc.setDrawColor(...acc);doc.setLineWidth(0.5);doc.line(M,y,W-M,y);y+=5;
-let grand=0;
-INV.forEach(o=>{const L=R.filter(r=>r.s===o.s);if(!L.length)return;need(24);
-doc.setFillColor(239,230,216);doc.roundedRect(M,y,W-2*M,8,1.5,1.5,'F');doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(...acc);doc.text(o.s,M+3,y+5.6);y+=10;head();
-let sub=0;doc.setFontSize(10);L.forEach(r=>{need(7);const qv=qty(r),v=qv*r.pu;sub+=v;doc.setFont('helvetica','normal');doc.setTextColor(...mute);doc.text(String(r.ref||''),X.ref,y+4.5);doc.setTextColor(...ink);doc.text(doc.splitTextToSize(String(r.n),X.pu-X.n-24)[0],X.n,y+4.5);doc.setTextColor(...mute);doc.text(pu(r.pu)+' €'+(r.u?' / '+r.u:''),X.pu,y+4.5,{align:'right'});doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.text(String(qv).replace('.',','),X.q,y+4.5,{align:'right'});doc.setFont('helvetica','normal');doc.text(r.pu?eur(v):'',X.v,y+4.5,{align:'right'});y+=6.5;doc.setDrawColor(...line);doc.setLineWidth(0.2);doc.line(M,y,W-M,y)});
-grand+=sub;need(8);doc.setFont('helvetica','bold');doc.setTextColor(...ink);doc.text('Total '+o.s,X.n,y+5);doc.text(eur(sub),X.v,y+5,{align:'right'});y+=11});
-need(12);doc.setDrawColor(...acc);doc.setLineWidth(0.5);doc.line(M,y,W-M,y);y+=7;doc.setFontSize(13);doc.setFont('helvetica','bold');doc.setTextColor(...acc);doc.text('Valeur totale du stock',M+2,y);doc.text(eur(grand),X.v,y,{align:'right'});
-const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...mute);doc.text('Page '+i+' / '+n,W-M,297-8,{align:'right'})}
+y+=11;doc.setDrawColor(...gold);doc.setLineWidth(0.6);doc.line(M,y,W-M,y);y+=4;head();
+let grand=0,cnt=0;const box=(x,yy,w)=>{doc.setDrawColor(...line);doc.setLineWidth(0.25);doc.rect(x,yy+0.8,w,5)};
+R.forEach(r=>{need(7.5);const qv=qty(r);doc.setFontSize(8.5);doc.setFont('helvetica','normal');doc.setTextColor(...mute);
+doc.text(doc.splitTextToSize(String(r.s),X.d-X.s-2)[0],X.s,y+4.6);doc.text(doc.splitTextToSize(r.free?'':String(r.sec),X.n-X.d-2)[0],X.d,y+4.6);
+doc.setTextColor(...ink);doc.setFontSize(9.5);doc.text(doc.splitTextToSize(String(r.n),X.pu-X.n-4)[0],X.n,y+4.6);
+if(r.pu){doc.setFontSize(8.5);doc.text(pu(r.pu)+' €'+(r.u?' / '+r.u:''),X.pu+18,y+4.6,{align:'right'})}else box(X.pu+1,y,17);
+if(qv>0){doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text(String(qv).replace('.',','),X.q+9,y+4.6,{align:'center'});grand+=qv*(r.pu||0);cnt++}else box(X.q+1,y,16);
+y+=6.8;doc.setDrawColor(...line);doc.setLineWidth(0.15);doc.line(M,y,W-M,y)});
+if(cnt){need(12);y+=6;doc.setFontSize(12);doc.setFont('helvetica','bold');doc.setTextColor(...acc);doc.text('Valeur du stock compté ('+cnt+' produit'+(cnt>1?'s':'')+')',M+2,y);doc.text(eur(grand),W-M-2,y,{align:'right'})}
+const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...mute);doc.text('Page '+i+' / '+n,W-M,297-6,{align:'right'})}
 const name='Inventaire-'+(document.getElementById('idate').value||'')+'.pdf';
 const ok=t=>{const el=document.getElementById('itot');el.innerHTML=t;setTimeout(calc,2500)};
 if(window.Android&&window.Android.savePdf){window.Android.savePdf(doc.output('datauristring').split(',')[1],name);ok('PDF enregistré dans Téléchargements.')}
@@ -101,19 +111,19 @@ cen.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+d.length});
 const cs=cen.reduce((a,x)=>a+x.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
 return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})};
 const xe=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
-const doXlsx=()=>{const inV=r=>!view||view.t==='all'||(view.t==='sup'?r.s===view.v:r.sec===view.v);const R=ROWS().filter(r=>inV(r)&&qty(r)>0&&(!r.free||r.n));
+const doXlsx=()=>{const R=expRows();
 if(!R.length){document.getElementById('itot').innerHTML='Saisis au moins une quantité.';setTimeout(calc,2000);return}recordInv();
 const col=i=>String.fromCharCode(65+i);const S=(c,r,v,st)=>`<c r="${col(c)}${r}" t="inlineStr"${st?` s="${st}"`:''}><is><t xml:space="preserve">${xe(v)}</t></is></c>`;const N=(c,r,v,st)=>`<c r="${col(c)}${r}"${st?` s="${st}"`:''}><v>${v}</v></c>`;const Fm=(c,r,f,st)=>`<c r="${col(c)}${r}"${st?` s="${st}"`:''}><f>${f}</f></c>`;
 const d=document.getElementById('idate').value;const rows=[];let r=1;
 rows.push(`<row r="${r}">${S(0,r,'Inventaire du '+fmtD(d),1)}</row>`);r+=2;
-const H=['Fournisseur','Domaine','Réf.','Produit','Unité','Prix unitaire (€ HT)','Quantité','Valeur (€ HT)'];rows.push(`<row r="${r}">${H.map((h,i)=>S(i,r,h,1)).join('')}</row>`);const first=r+1;r++;
-INV.map(o=>o.s).forEach(s=>R.filter(x=>x.s===s).forEach(x=>{rows.push(`<row r="${r}">${S(0,r,x.s)}${S(1,r,x.free?'':x.sec)}${S(2,r,x.ref||'')}${S(3,r,x.n)}${S(4,r,x.u||'')}${N(5,r,+x.pu||0,2)}${N(6,r,qty(x),4)}${Fm(7,r,`F${r}*G${r}`,2)}</row>`);r++}));
-const last=r-1;r++;rows.push(`<row r="${r}">${S(6,r,'Total',1)}${Fm(7,r,`SUM(H${first}:H${last})`,3)}</row>`);
-const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="${first-1}" topLeftCell="A${first}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="18" customWidth="1"/><col min="2" max="2" width="16" customWidth="1"/><col min="3" max="3" width="10" customWidth="1"/><col min="4" max="4" width="44" customWidth="1"/><col min="5" max="5" width="8" customWidth="1"/><col min="6" max="8" width="16" customWidth="1"/></cols><sheetData>${rows.join('')}</sheetData><autoFilter ref="A${first-1}:H${last}"/></worksheet>`;
+const H=['Fournisseur','Domaine','Produit','Prix unitaire (€ HT)','Unité','Quantité'];rows.push(`<row r="${r}">${H.map((h,i)=>S(i,r,h,1)).join('')}</row>`);const first=r+1;r++;
+R.forEach(x=>{const qv=qty(x);rows.push(`<row r="${r}">${S(0,r,x.s)}${S(1,r,x.free?'':x.sec)}${S(2,r,x.n)}${x.pu?N(3,r,+x.pu,2):''}${S(4,r,x.u||'')}${qv>0?N(5,r,qv,4):''}</row>`);r++});
+const last=r-1;r++;rows.push(`<row r="${r}">${S(2,r,'Valeur du stock compté',1)}${Fm(3,r,`SUMPRODUCT(D${first}:D${last},F${first}:F${last})`,3)}</row>`);
+const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="${first-1}" topLeftCell="A${first}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="20" customWidth="1"/><col min="2" max="2" width="18" customWidth="1"/><col min="3" max="3" width="46" customWidth="1"/><col min="4" max="4" width="16" customWidth="1"/><col min="5" max="5" width="16" customWidth="1"/><col min="6" max="6" width="12" customWidth="1"/></cols><sheetData>${rows.join('')}</sheetData><autoFilter ref="A${first-1}:F${last}"/></worksheet>`;
 const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.00\ &quot;€&quot;"/><numFmt numFmtId="165" formatCode="0.###"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf/><xf fontId="1" applyFont="1"/><xf numFmtId="164" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" applyNumberFormat="1" applyFont="1"/><xf numFmtId="165" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
 const blob=zip([['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
 ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
-['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Inventaire" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Inventaire!$A$'+(first-1)+':$H$'+last+'</definedName></definedNames></workbook>'],
+['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Inventaire" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Inventaire!$A$'+(first-1)+':$F$'+last+'</definedName></definedNames></workbook>'],
 ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
 ['xl/worksheets/sheet1.xml',sheet],['xl/styles.xml',styles]]);
 const name='Inventaire-'+(d||'')+'.xlsx';const ok=t=>{const el=document.getElementById('itot');el.innerHTML=t;setTimeout(calc,2500)};
